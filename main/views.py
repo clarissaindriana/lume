@@ -1,3 +1,8 @@
 from django.shortcuts import render
 
-# Create your views here.
+def show_mainpage(request):
+    context = {
+
+    }
+
+    return render(request, "mainpage.html", context)
