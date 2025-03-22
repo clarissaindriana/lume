@@ -28,7 +28,10 @@ def login_user(request):
       if form.is_valid():
             user = form.get_user()
             login(request, user)
-            return redirect('main:show_mainpage')
+            if(user.profile.role == "user"):
+                return redirect('main:show_mainpage')
+            elif(user.profile.role == "seller"):
+                return redirect('katalog:show_product')
 
    else:
       form = CustomLoginForm(request)
