@@ -8,11 +8,13 @@
     <div class="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24 lg:max-w-7xl lg:px-8">
         <h2 class="text-xl font-bold text-gray-900">Products List</h2>
 
+        <a href="{% url 'products:add_product' %}">Add Product</a>
+
         <div class="mt-8 grid grid-cols-1 gap-y-12 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4 xl:gap-x-8">
             {% for product in products %}
-            <a href="{% url 'review:show_review' product.id %}" class="block">
                 <div>
                     <div class="relative">
+
                         <div class="relative h-72 w-full overflow-hidden rounded-lg">
                             <img src="{{ product.product_image }}" alt="{{ product.product_name }}" class="h-full w-full object-cover object-center">
                         </div>
@@ -22,22 +24,61 @@
                         </div>
                         <div class="absolute inset-x-0 top-0 flex h-72 items-end justify-end overflow-hidden rounded-lg p-4">
                             <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black opacity-50"></div>
-                            <p class="relative text-lg font-semibold text-white">${{ product.price }}</p>
+                            <p class="relative text-lg font-semibold text-white">Rp{{ product.price }}</p>
                         </div>
                     </div>
-                    <div class="mt-6">
+                    <div class="mt-4 flex justify-between">
                         <button class="relative flex items-center justify-center rounded-md border border-transparent bg-gray-100 px-8 py-2 text-sm font-medium text-gray-900 hover:bg-gray-200">
                             Add to bag<span class="sr-only">, {{ product.product_name }}</span>
                         </button>
+                        <a href="{% url 'products:update_product' product.id %}" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600">
+                            Edit
+                        </a>
+                        <button onclick="event.stopPropagation(); deleteProduct('{{ product.id }}')"  class="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-blue-600">
+                            Delete
+                        </button>
                     </div>
                 </div>
-            </a>
             {% empty %}
             <p>No products available.</p>
             {% endfor %}
         </div>
     </div>
 </div>
+
+<script>
+    function deleteProduct(productId) {
+        if (confirm('Apakah Anda yakin ingin menghapus produk ini?')) {
+            fetch(`/products/delete/${productId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert('Produk berhasil dihapus!');
+                    window.location.reload();
+                } else {
+                    alert('Gagal menghapus produk: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Terjadi kesalahan saat menghapus produk');
+            });
+        }
+    }
+  </script>
+  <style>
+    .product-card {
+      position: relative;
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+  </style>
+
 
 {% include 'footer.html' %}
 {% endblock content %}

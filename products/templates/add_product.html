@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+{% include 'navbar.html' %}
+
+<head>
+    <style>
+        body {
+            background-color: #F8F4F0;
+        }
+    </style>
+</head>
+
+<body>
+<div class="flex justify-center mt-20 bg-[#F8F4F0]">
+    <div class="w-full max-w-md p-6 bg-white rounded-lg shadow-md">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6">Add New Product</h2>
+
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+            
+            <div>
+                <label for="product_name" class="block text-gray-700 font-semibold mb-1">Product Name</label>
+                <input type="text" name="product_name" id="product_name" required 
+                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-400 focus:outline-none placeholder-gray-400"
+                    placeholder="Enter product name" maxlength="100">
+            </div>
+
+            <div>
+                <label for="description" class="block text-gray-700 font-semibold mb-1">Description</label>
+                <textarea name="description" id="description" rows="4" required 
+                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-400 focus:outline-none placeholder-gray-400"
+                    placeholder="Enter product description"></textarea>
+            </div>
+
+            <div>
+                <label for="price" class="block text-gray-700 font-semibold mb-1">Price (Rp)</label>
+                <input type="number" name="price" id="price" step="0.01" min="0" required 
+                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-400 focus:outline-none placeholder-gray-400"
+                    placeholder="Enter product price">
+            </div>
+
+            <div>
+                <label for="stock" class="block text-gray-700 font-semibold mb-1">Stock</label>
+                <input type="number" name="stock" id="stock" min="0" required 
+                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-400 focus:outline-none placeholder-gray-400"
+                    placeholder="Enter product stock">
+            </div>
+
+            <div>
+                <label for="product_image" class="block text-gray-700 font-semibold mb-1">Product Image URL</label>
+                <input type="url" name="product_image" id="product_image" 
+                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-400 focus:outline-none placeholder-gray-400"
+                    placeholder="Enter image URL (optional)">
+            </div>
+
+            <div class="flex justify-end">
+                <button type="submit" class="px-6 py-2 bg-gray-800 text-white font-semibold rounded-md hover:bg-gray-700 transition duration-300">
+                    Submit
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+
+{% include 'footer.html' %}
+{% endblock content %}

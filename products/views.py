@@ -1,6 +1,10 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Product
+from .forms import ProductForm
 from django.db.models import Q
+from django.http import HttpResponse, JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.contrib.auth.decorators import login_required
 
 def product_list(request):
     query = request.GET.get('q')
@@ -15,30 +19,46 @@ def product_detail(request, pk):
     product = get_object_or_404(Product, pk=pk)
     return render(request, 'product_detail.html', {'product': product})
 
+@csrf_exempt
+@login_required(login_url='authentication:login')
 def add_product(request):
-    if request.method == 'POST':
-        product_name = request.POST.get('product_name')
-        description = request.POST.get('description')
-        price = request.POST.get('price')
-        stock = request.POST.get('stock')
-        Product.objects.create(
-            name=name, description=description, price=price, stock=stock
-        )
-        return redirect('product_list')
-    return render(request, 'add_product.html')
+    if request.method == "POST":
+        form = ProductForm(request.POST)
+        if form.is_valid():
+            product = form.save(commit=False)
+            product.user = request.user
+            product.save()
+            return redirect('products:product_list')
+        else:
+            return JsonResponse({'success': False, 'errors': form.errors})
+    else:
+        form = ProductForm()
+    context = {'form': form}
+    return render(request, "add_product.html", context)
 
-def update_product(request, pk):
-    product = get_object_or_404(Product, pk=pk)
+@csrf_exempt
+@login_required(login_url='authentication:login')
+def update_product(request, id):
+    product = get_object_or_404(Product, pk=id)
     if request.method == 'POST':
-        product.product_name = request.POST.get('product_name')
-        product.description = request.POST.get('description')
-        product.price = request.POST.get('price')
-        product.stock = request.POST.get('stock')
-        product.save()
-        return redirect('product_list')
-    return render(request, 'update_product.html', {'product': product})
+        form = ProductForm(request.POST, instance=product)
+        if form.is_valid():
+            form.save()
+            return redirect('products:product_list')
+        else:
+            return JsonResponse({'success': False, 'errors': form.errors})
+    else:
+        form = ProductForm(instance=product)
 
-def delete_product(request, pk):
-    product = get_object_or_404(Product, pk=pk)
-    product.delete()
-    return redirect('product_list')
+    context = {'form': form, 'product': product}
+    return render(request, "update_product.html", context)
+
+@csrf_exempt
+@login_required(login_url='authentication:login')
+def delete_product(request, id):
+    if request.method == 'POST':
+        product = get_object_or_404(Product, pk=id)
+        product.delete()
+        return JsonResponse({"status": "success"})
+    else:
+        return JsonResponse({"status": "error", "message": "Invalid request method"}, status=400)
