@@ -26,4 +26,5 @@ urlpatterns = [
     path('review/', include('review.urls')),
     path('authentication/', include('authentication.urls')),
     path('message/', include('message.urls')),
+    path('products/', include('products.urls')),
 ]
