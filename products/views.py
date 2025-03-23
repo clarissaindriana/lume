@@ -23,7 +23,7 @@ def product_list(request):
 
     if query:
         products = products.filter(
-            Q(name__icontains=query) | Q(description__icontains=query)
+            Q(product_name__icontains=query) | Q(description__icontains=query)
         )
     return render(request, 'product_list.html', {'products': products})
 
