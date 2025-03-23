@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Product
+from authentication.models import Profile
 from .forms import ProductForm
 from django.db.models import Q
 from django.http import HttpResponse, JsonResponse
@@ -7,8 +8,19 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 
 def product_list(request):
+    user = request.user
     query = request.GET.get('q')
-    products = Product.objects.all()
+
+    if user.is_authenticated:
+        profile = Profile.objects.get(user=user)
+
+        if profile.role == 'seller':
+            products = Product.objects.filter(user=request.user)
+        else:
+            products = Product.objects.all()
+    else:
+        products = Product.objects.all()
+
     if query:
         products = products.filter(
             Q(name__icontains=query) | Q(description__icontains=query)
