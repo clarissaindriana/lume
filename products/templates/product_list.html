@@ -27,16 +27,21 @@
                             <p class="relative text-lg font-semibold text-white">Rp{{ product.price }}</p>
                         </div>
                     </div>
-                    <div class="mt-4 flex justify-between">
-                        <button class="relative flex items-center justify-center rounded-md border border-transparent bg-gray-100 px-8 py-2 text-sm font-medium text-gray-900 hover:bg-gray-200">
-                            Add to bag<span class="sr-only">, {{ product.product_name }}</span>
-                        </button>
+                    <div class="mt-6">
+                        {% if user.profile.role == 'user' or not user.is_authenticated %}
+                        <div class="relative flex items-center justify-center rounded-md border border-transparent bg-gray-100 px-8 py-2 text-sm font-medium text-gray-900 hover:bg-gray-200">
+                            Add to bag<span class="sr-only">, Zip Tote Basket</span>
+                        </div>
+                        {% endif %}
+
+                        {% if user.profile.role == "seller" %}
                         <a href="{% url 'products:update_product' product.id %}" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600">
                             Edit
                         </a>
                         <button onclick="event.stopPropagation(); deleteProduct('{{ product.id }}')"  class="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-blue-600">
                             Delete
                         </button>
+                        {% endif %}
                     </div>
                 </div>
             {% empty %}

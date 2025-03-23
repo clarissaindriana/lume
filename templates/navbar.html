@@ -19,7 +19,7 @@
               </a>
             </li>
             <li class="shrink-0">
-              <a href="{% url 'katalog:show_product' %}" title="" class="flex text-sm font-medium text-gray-900 hover:text-primary-700 dark:text-white dark:hover:text-primary-500">
+              <a href="{% url 'products:product_list' %}" title="" class="flex text-sm font-medium text-gray-900 hover:text-primary-700 dark:text-white dark:hover:text-primary-500">
                 Our Products
               </a>
             </li>
@@ -44,7 +44,7 @@
         {% if user.profile.role == "seller" %}
           <ul class="hidden lg:flex items-center justify-start gap-6 md:gap-8 py-3 sm:justify-center">
             <li class="shrink-0">
-              <a href="{% url 'katalog:show_product' %}" title="" class="flex text-sm font-medium text-gray-900 hover:text-primary-700 dark:text-white dark:hover:text-primary-500">
+              <a href="{% url 'products:product_list' %}" title="" class="flex text-sm font-medium text-gray-900 hover:text-primary-700 dark:text-white dark:hover:text-primary-500">
                 Products
               </a>
             </li>
