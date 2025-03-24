@@ -31,7 +31,7 @@ def login_user(request):
             if(user.profile.role == "user"):
                 return redirect('main:show_mainpage')
             elif(user.profile.role == "seller"):
-                return redirect('katalog:show_product')
+                return redirect('products:product_list')
 
    else:
       form = CustomLoginForm(request)

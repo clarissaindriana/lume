@@ -2,6 +2,7 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block content %}
+{% include 'navbar.html' %}
 
 <div class="min-h-screen flex items-center justify-center">
     <div class="w-full max-w-sm bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
@@ -50,5 +51,7 @@
             </div>
         </div>
     </div>
-</div>       
+</div>  
+
+{% include 'footer.html' %}
 {% endblock content %}
