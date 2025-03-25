@@ -1,53 +1,63 @@
 import json
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import JsonResponse, HttpResponse
+from django.http import JsonResponse, HttpResponse, HttpResponseForbidden
 from django.contrib.auth.decorators import login_required
 from review.models import ReviewEntry
 from products.models import Product
+from authentication.models import Profile  # Import Profile model
 from review.forms import ReviewEntryForm
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib import messages
-from django.http import HttpResponseForbidden
+from django.db.models import Q
 
-@csrf_exempt
-@login_required
 def show_review(request, product_id):
-    try:
-        print(f"show_review called with product_id: {product_id}, type: {type(product_id)}")
-        product = get_object_or_404(Product, id=product_id)
-        print(f"Found product: {product.product_name}, id: {product.id}")
-        
-        order = request.GET.get('order', 'newest')
-        
-        # Filter review berdasarkan produk yang ditemukan
-        if order == 'oldest':
-            reviews = ReviewEntry.objects.filter(product=product).select_related('user').order_by('time')
-        else:
-            reviews = ReviewEntry.objects.filter(product=product).select_related('user').order_by('-time')
-        
-        context = {
-            'reviews': reviews,
-            'product': product,
-            'order': order
-        }
-        
-        # Use the correct template path
-        return render(request, 'page.html', context)
-    except Exception as e:
-        import traceback
-        print(f"Error in show_review: {e}")
-        print(traceback.format_exc())
-        return HttpResponse(f"Error: {e}")
+    product = get_object_or_404(Product, id=product_id)
+    order = request.GET.get('order', 'newest')
+
+    # Filter review berdasarkan produk yang ditemukan
+    if order == 'oldest':
+        reviews = ReviewEntry.objects.filter(product=product).select_related('user').order_by('time')
+    else:
+        reviews = ReviewEntry.objects.filter(product=product).select_related('user').order_by('-time')
+
+    # Check if the current user is the author of each review
+    for review in reviews:
+        review.is_author = request.user.is_authenticated and review.user == request.user
+
+    # Check user role for permissions
+    can_add_review = False
+    if request.user.is_authenticated:
+        try:
+            profile = Profile.objects.get(user=request.user)
+            can_add_review = profile.role == 'user'
+        except Profile.DoesNotExist:
+            can_add_review = False
+
+    context = {
+        'reviews': reviews,
+        'product': product,
+        'order': order,
+        'can_add_review': can_add_review
+    }
+    
+    return render(request, 'page.html', context)
 
 
 
 
 
-# Add Review View
 @csrf_exempt
 @login_required
-def add_review(request, pk):  # Change parameter name to match URL
-    product = get_object_or_404(Product, id=pk)
+def add_review(request, product_id):
+    # Check if user has 'user' role
+    try:
+        profile = Profile.objects.get(user=request.user)
+        if profile.role != 'user':
+            return HttpResponse("Only users can add reviews", status=403)
+    except Profile.DoesNotExist:
+        return HttpResponse("User profile not found", status=403)
+    
+    product = get_object_or_404(Product, id=product_id)
     form = ReviewEntryForm(request.POST or None)
 
     if request.method == "POST":
@@ -55,19 +65,19 @@ def add_review(request, pk):  # Change parameter name to match URL
             review = form.save(commit=False)
             review.user = request.user
             review.product = product
-            review.review_text = review.review_text.replace("\r", "\n")  # Ganti \r dengan \n untuk line breaks
+            review.review_text = review.review_text.replace("\r", "\n")
             review.save()
 
-            # Mengembalikan respons JSON
+            # Return JSON response
             return JsonResponse({
                 'username': review.user.username,
                 'time': review.time.strftime("%B %d, %Y, %I:%M %p"),
                 'review_text': review.review_text,
             })
         else:
-            return HttpResponse("Form tidak valid", status=400)  # Mengembalikan HTTP 400 Bad Request
+            return HttpResponse("Form tidak valid", status=400)
 
-    # Jika bukan POST, render halaman add_review.html
+    # Render the template
     context = {
         'form': form,
         'product': product
@@ -75,15 +85,21 @@ def add_review(request, pk):  # Change parameter name to match URL
     return render(request, "add_review.html", context)
 
 
+
 @login_required
 def delete_review(request, pk):
     review = get_object_or_404(ReviewEntry, pk=pk)
-
+    
+    # Check if the user is the author of the review
+    if review.user != request.user:
+        return HttpResponseForbidden("You don't have permission to delete this review")
+    
     if request.method == 'POST':
-        product_id = review.product.id  # Store the product ID before deleting
+        product_id = review.product.id
         review.delete()
-        return redirect('review:show_review', product_id=product_id)  # Use product_id parameter name
-    return redirect('review:show_review', product_id=review.product.id)  # Use product_id parameter name
+        return redirect('review:show_review', product_id=product_id)
+    
+    return redirect('review:show_review', product_id=review.product.id)
 
 
 @csrf_exempt
@@ -117,13 +133,24 @@ def get_product_reviews_json(request, pk):
 
 @csrf_exempt
 def add_review_json(request, pk):
+    if not request.user.is_authenticated:
+        return JsonResponse({'status': 'error', 'message': 'Authentication required'}, status=401)
+    
+    # Check if user has 'user' role
+    try:
+        profile = Profile.objects.get(user=request.user)
+        if profile.role != 'user':
+            return JsonResponse({'status': 'error', 'message': 'Only users can add reviews'}, status=403)
+    except Profile.DoesNotExist:
+        return JsonResponse({'status': 'error', 'message': 'User profile not found'}, status=403)
+    
     if request.method == 'POST':
         try:
             data = json.loads(request.body)
             product = get_object_or_404(Product, pk=pk)
 
             review = ReviewEntry.objects.create(
-                user=request.user,  # Pastikan user terautentikasi
+                user=request.user,
                 product=product,
                 review_text=data.get('review_text', '').replace('\r', '\n'),
             )
@@ -143,12 +170,19 @@ def add_review_json(request, pk):
                 'message': str(e)
             }, status=400)
 
-
 @csrf_exempt
 def delete_review_json(request, pk):
+    if not request.user.is_authenticated:
+        return JsonResponse({'status': 'error', 'message': 'Authentication required'}, status=401)
+    
     try:
         if request.method == 'DELETE':
             review = get_object_or_404(ReviewEntry, pk=pk)
+            
+            # Check if the user is the author of the review
+            if review.user != request.user:
+                return JsonResponse({'status': 'error', 'message': 'You do not have permission to delete this review'}, status=403)
+            
             review.delete()
             return JsonResponse({
                 'status': 'success',

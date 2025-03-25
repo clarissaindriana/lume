@@ -4,7 +4,7 @@
 <title>Review Produk</title>
 <style>
     body, h1, h2, p {
-        color: #AB886D; /* Ganti dengan warna coklat yang diinginkan */
+        color: #AB886D;
     }
     .btn-add-review {
         background-color: #AB886D; /* Warna coklat untuk tombol */
@@ -14,35 +14,35 @@
         background-color: #493628; /* Warna saat hover */
     }
     .divider {
-        margin: 1.5rem 0; /* Jarak atas dan bawah untuk divider */
+        margin: 1.5rem 0; 
         height: 2px; /* Tinggi divider */
-        background-color: #AB886D; /* Warna coklat untuk divider */
+        background-color: #AB886D; 
         border-radius: 5px; /* Sudut membulat untuk divider */
         width: 50%; /* Lebar divider */
-        margin-left: auto; /* Memusatkan divider */
-        margin-right: auto; /* Memusatkan divider */
+        margin-left: auto; 
+        margin-right: auto; 
     }
     /* Styling untuk select */
     .select-order {
-        border: 1px solid #AB886D;  /* Warna coklat tua */
+        border: 1px solid #AB886D;  
         border-radius: 5px;
         padding: 0.5rem;
         background-color: #AB886D; 
-        color: white; /* Warna coklat tua untuk teks */
+        color: white; 
         margin-left: 0.5rem;
-        font-weight: bold; /* Mencetak tebal */
+        font-weight: bold; 
     }
     /* Styling untuk wrapper urutkan */
     .order-wrapper {
-        display: flex; /* Menggunakan flexbox */
-        justify-content: center; /* Memusatkan konten secara horizontal */
-        align-items: center; /* Memusatkan konten secara vertikal */
-        margin-bottom: 1rem; /* Jarak bawah */
+        display: flex; 
+        justify-content: center; 
+        align-items: center; 
+        margin-bottom: 1rem; 
     }
     /* Styling untuk teks urutkan */
     .order-label {
-        font-weight: bold; /* Mencetak tebal */
-        margin-right: 0.5rem; /* Jarak antara teks dan select */
+        font-weight: bold; 
+        margin-right: 0.5rem; 
     }
 </style>
 {% endblock meta %}
@@ -75,6 +75,9 @@
                     <span class="text-sm text-gray-500">{{ review.time|date:"F j, Y, g:i a" }}</span>
                 </div>
                 <p class="mt-2 text-gray-700">{{ review.review_text }}</p>
+                
+                <!-- Only show delete button if user is the author -->
+                {% if review.is_author %}
                 <div class="mt-4 flex justify-end">
                     <form method="post" action="{% url 'review:delete_review' review.pk %}">
                         {% csrf_token %}
@@ -82,7 +85,8 @@
                             Delete
                         </button>
                     </form>
-                    </div>
+                </div>
+                {% endif %}
             </div>
         </div>
         {% empty %}
@@ -91,9 +95,12 @@
     </div>
 
     <div class="flex justify-center space-x-4 mt-8">
-        <a href="{% url 'review:add_review' product.pk %}" class="btn-add-review px-4 py-2 rounded-md transition duration-300">
+        <!-- Only show Add Review button if user can add reviews -->
+        {% if can_add_review %}
+        <a href="{% url 'review:add_review' product.id %}" class="btn-add-review px-4 py-2 rounded-md transition duration-300">
             Add Review
         </a>
+        {% endif %}
     </div>
     
 </div>

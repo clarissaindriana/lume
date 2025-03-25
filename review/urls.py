@@ -5,7 +5,7 @@ app_name = 'review'
 
 urlpatterns = [
     path('<uuid:product_id>/', show_review, name='show_review'),
-    path('add/<uuid:product_id>/', add_review, name='add_review'),  # Change to match product_id
+    path('add/<uuid:product_id>/', add_review, name='add_review'),
     path('delete/<uuid:pk>/', delete_review, name='delete_review'),
     path('api/<int:pk>/reviews/', get_product_reviews_json, name='get_product_reviews_json'),
     path('api/<int:pk>/add/', add_review_json, name='add_review_json'),
