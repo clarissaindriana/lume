@@ -29,8 +29,10 @@
 
         <div class="mt-8 grid grid-cols-1 gap-y-12 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4 xl:gap-x-8">
             {% for product in products %}
-                <div>
+                <div class="product-card">
                     <div class="relative">
+                        <!-- Make sure this is correct: -->
+                        <a href="/review/{{ product.id }}/" class="block">
 
                         <div class="relative h-72 w-full overflow-hidden rounded-lg">
                             <img src="{{ product.product_image }}" alt="{{ product.product_name }}" class="h-full w-full object-cover object-center">
@@ -43,6 +45,7 @@
                             <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black opacity-50"></div>
                             <p class="relative text-lg font-semibold text-white">Rp{{ product.price }}</p>
                         </div>
+                    </a>
                     </div>
                     <div class="mt-6">
                         {% if user.profile.role == 'user' or not user.is_authenticated %}
