@@ -172,7 +172,7 @@ def generate_captcha(request):
     except IOError:
         font = ImageFont.load_default()
     
-    # Draw text - using the newer method
+    # Draw text - using the newer method.
     # For newer versions of Pillow, use textbbox instead of textsize
     try:
         # Try the newer method first
