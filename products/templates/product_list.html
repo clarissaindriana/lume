@@ -31,10 +31,16 @@
             {% for product in products %}
                 <div class="product-card">
                     <div class="relative">
-
+                        <button 
+                            class="like-btn absolute top-3 right-3 z-10 w-10 h-10 bg-white/70 rounded-full flex items-center justify-center hover:bg-white transition-all duration-300" 
+                            data-product-id="{{ product.id }}"
+                        >
+                            <span class="text-xl">❤️</span>
+                        </button>
                         <a href="{% url 'review:show_review' product.id %}" class="block">
                             <div class="relative h-72 w-full overflow-hidden rounded-lg">
                                 <img src="{{ product.product_image }}" alt="{{ product.product_name }}" class="h-full w-full object-cover object-center">
+                                <!-- Favorite Button -->
                             </div>
                             <div class="relative mt-4">
                                 <h3 class="text-sm font-medium text-gray-900">{{ product.product_name }}</h3>
@@ -82,56 +88,100 @@
     </div>
 </div>
 
-<!-- Modal for Cart Notification -->
+<!-- Cart Notification Modal -->
 <div 
     id="cartModal" 
-    class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center"
+    class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden p-4"
 >
-    <div class="bg-white rounded-lg p-6 max-w-sm w-full">
-        <div class="flex items-center mb-4">
-            <img id="modalProductImage" src="" alt="Product" class="w-16 h-16 object-cover rounded-md mr-4">
-            <div>
-                <h3 id="modalProductName" class="text-lg font-semibold text-gray-800"></h3>
-                <p id="modalProductPrice" class="text-gray-600"></p>
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full transform transition-all duration-300 scale-95 opacity-0 modal-content">
+        <div class="p-6">
+            <div class="flex items-center mb-4">
+                <img id="modalProductImage" src="" alt="Product" class="w-20 h-20 object-cover rounded-lg mr-4 shadow-md">
+                <div>
+                    <h3 id="modalProductName" class="text-xl font-bold text-gray-800 mb-1"></h3>
+                    <p id="modalProductPrice" class="text-gray-600 font-medium"></p>
+                </div>
+            </div>
+            <div class="bg-green-50 border border-green-200 p-3 rounded-lg mb-4">
+                <p class="text-green-700 font-semibold text-center">Successfully added to cart!</p>
+            </div>
+            <div class="flex space-x-3">
+                <button 
+                    onclick="closeCartModal()" 
+                    class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                >
+                    Continue Shopping
+                </button>
+                <a 
+                    href="{% url 'cart:show_cart' %}" 
+                    class="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center justify-center"
+                >
+                    View Cart
+                </a>
             </div>
         </div>
-        <p class="text-green-600 mb-4">Berhasil ditambahkan ke keranjang!</p>
-        <div class="flex justify-between">
+    </div>
+</div>
+
+<!-- Out of Stock Modal -->
+<div 
+    id="outOfStockModal" 
+    class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden p-4"
+>
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full transform transition-all duration-300 scale-95 opacity-0 modal-content">
+        <div class="p-6 text-center">
+            <div class="mb-4 flex justify-center">
+                <div class="bg-red-100 p-3 rounded-full">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Out of Stock</h3>
+            <p class="text-gray-600 mb-4">Sorry, this product is currently unavailable.</p>
             <button 
-                onclick="closeCartModal()" 
-                class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+                onclick="closeOutOfStockModal()" 
+                class="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
             >
-                Lanjut Belanja
+                Okay
             </button>
-            <a 
-                href="{% url 'cart:show_cart' %}" 
-                class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
-            >
-                Lihat Keranjang
-            </a>
         </div>
     </div>
 </div>
 
-<!-- Modal for Out of Stock Notification -->
-<div 
-    id="outOfStockModal" 
-    class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center"
->
-    <div class="bg-white rounded-lg p-6 max-w-sm w-full">
-        <h3 class="text-lg font-semibold text-gray-800 mb-2">Stok Habis</h3>
-        <p class="text-red-600 mb-4">Maaf, produk ini sudah habis dan tidak bisa ditambahkan ke keranjang.</p>
-        <button 
-            onclick="closeOutOfStockModal()" 
-            class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
-        >
-            OK
-        </button>
-    </div>
-</div>
 
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
-    function addToCart(productId, productName, productImage, productPrice) {
+$(document).ready(function() {
+    $(".like-btn").click(function() {
+        var btn = $(this);
+        var productId = btn.data("product-id");
+
+        $.ajax({
+            url: `/favorite/toggle/${productId}/`,
+            type: "POST",
+            data: {csrfmiddlewaretoken: "{{ csrf_token }}"},
+            success: function(response) {
+                if (response.status === "added") {
+                    btn.html("💖");
+                    btn.addClass("text-red-500");
+                    // window.location.href = "{% url 'favorite:favorite_list' %}";
+                } else if (response.status === "removed") {
+                    btn.html("❤️");
+                    btn.removeClass("text-red-500");
+                    // window.location.href = "{% url 'favorite:favorite_list' %}";
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Error toggling favorite:", xhr.responseJSON);
+                alert("Failed to toggle favorite. Please try again.");
+            }
+        });
+    });
+});
+
+function addToCart(productId, productName, productImage, productPrice) {
     fetch(`/cart/add/${productId}/`, {
         method: 'POST',
         headers: {
@@ -140,32 +190,58 @@
         },
         body: JSON.stringify({ quantity: 1 }) 
     })
-    .then(response => response.json()) // Konversi ke JSON
+    .then(response => response.json())
     .then(data => {
         if (data.status === 'success') {
+            const modal = document.getElementById('cartModal');
+            const modalContent = modal.querySelector('.modal-content');
             document.getElementById('modalProductImage').src = productImage;
             document.getElementById('modalProductName').textContent = productName;
             document.getElementById('modalProductPrice').textContent = `Rp${productPrice}`;
-            document.getElementById('cartModal').classList.remove('hidden');
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 50);
         } else if (data.status === 'out_of_stock') {
-            document.getElementById('outOfStockModal').classList.remove('hidden');
+            const modal = document.getElementById('outOfStockModal');
+            const modalContent = modal.querySelector('.modal-content');
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 50);
         }
     })
     .catch(error => {
         console.error('Error:', error);
         document.getElementById('outOfStockModal').classList.remove('hidden');
     });
-    }
+}
 
-    function closeOutOfStockModal() {
-        document.getElementById('outOfStockModal').classList.add('hidden');
-    }
+function closeOutOfStockModal() {
+    const modal = document.getElementById('outOfStockModal');
+    const modalContent = modal.querySelector('.modal-content');
+    
+    modalContent.classList.add('scale-95', 'opacity-0');
+    setTimeout(() => {
+        modal.classList.add('hidden');
+    }, 300);
+}
 
-    function closeCartModal() {
-        const cartModal = document.getElementById('cartModal');
-        cartModal.classList.add('hidden');
-    }
-    function deleteProduct(productId) {
+function closeCartModal() {
+    const modal = document.getElementById('cartModal');
+    const modalContent = modal.querySelector('.modal-content');
+    
+    modalContent.classList.add('scale-95', 'opacity-0');
+    setTimeout(() => {
+        modal.classList.add('hidden');
+    }, 300);
+}
+
+function deleteProduct(productId) {
         if (confirm('Apakah Anda yakin ingin menghapus produk ini?')) {
             fetch(`/products/delete/${productId}/`, {
                 method: 'POST',
@@ -188,14 +264,8 @@
                 alert('Terjadi kesalahan saat menghapus produk');
             });
         }
-    }
+}
 </script>
-<style>
-    .product-card {
-      position: relative;
-      transition: box-shadow 0.3s ease, transform 0.3s ease;
-    }
-</style>
 
 
 {% include 'footer.html' %}
