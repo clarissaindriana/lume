@@ -34,6 +34,16 @@ class RegistrationForm(UserCreationForm):
 class CustomLoginForm(AuthenticationForm):
     username = forms.CharField(widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Username'}))
     password = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'Password'}))
+    captcha = forms.CharField(required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter Captcha'}))
+
+    def __init__(self, *args, **kwargs):
+        self.request = kwargs.pop('request', None)  # Ambil request dari kwargs
+        super().__init__(*args, **kwargs)
+
+        # Jika login_attempts >= 5, captcha jadi wajib
+        if self.request and self.request.session.get('login_attempts', 0) >= 5:
+            self.fields['captcha'].required = True
+
 
 class ProfileUpdateForm(forms.ModelForm):
     email = forms.EmailField(required=True)

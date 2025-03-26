@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+{% include 'navbar.html' %}
+
+<div class="bg-white">
+    <div class="mx-auto max-w-2xl px-4 py-16 sm:px-6 lg:max-w-7xl lg:px-8">
+        <!-- Rating Summary Section -->
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-bold text-gray-900">User Reviews</h2>
+            <div class="flex items-center">
+                <div class="flex items-center mr-4">
+                    {% with avg_rating=product.average_rating %}
+                        {% for i in "12345" %}
+                            <svg class="w-5 h-5 {% if i|add:0 <= avg_rating %}text-yellow-400{% else %}text-gray-300{% endif %}" 
+                                 fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                            </svg>
+                        {% endfor %}
+                        <span class="ml-2 text-gray-600">{{ avg_rating|default:"0.0" }} ({{ product.total_ratings }} reviews)</span>
+                    {% endwith %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Review Submission CTA -->
+        {% if request.user.is_authenticated and user.profile.role == 'user'%}
+            <div class="mb-8 p-6 bg-blue-50 rounded-lg">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-medium text-gray-900">
+                        {% if user_rating %}
+                            You've already reviewed this product
+                        {% else %}
+                            Share your experience
+                        {% endif %}
+                    </h3>
+                    <a href="{% url 'review:give_rating' product.id %}" 
+                       class="inline-flex items-center px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800">
+                        {% if user_rating %}Edit Review{% else %}Write Review{% endif %}
+                    </a>
+                </div>
+            </div>
+        {% elif request.user.is_authenticated and user.profile.role == 'seller'%}
+        
+        {% else %}
+            <div class="mb-8 p-6 bg-blue-50 rounded-lg">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-medium text-gray-900">Sign in to write a review</h3>
+                    <a href="{% url 'authentication:login' %}?next={% url 'review:show_review' product.id %}" 
+                       class="inline-flex items-center px-4 py-2 bg-gray-900 text-white rounded-md hover:bg-gray-800">
+                        Sign In
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Reviews Section -->
+        <div class="space-y-8">
+            <!-- Reviews List -->
+            <div class="space-y-6">
+                {% for rating in product.ratings.all %}
+                <div class="p-6 bg-white rounded-lg shadow-sm border border-gray-100">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h4 class="font-medium text-gray-900">{{ rating.user.username|default:"Anonymous" }}</h4>
+                            <div class="flex items-center mt-1">
+                                <div class="flex mr-2">
+                                    {% for i in "12345" %}
+                                    <svg class="w-5 h-5 {% if i|add:0 <= rating.score %}text-yellow-400{% else %}text-gray-300{% endif %}" 
+                                         fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                    </svg>
+                                    {% endfor %}
+                                </div>
+                                <span class="text-sm text-gray-500">{{ rating.created_at|date:"F j, Y" }}</span>
+                            </div>
+                        </div>
+                        {% if rating.user == request.user %}
+                            <div class="flex space-x-4">
+                                <a href="{% url 'review:give_rating' product.id %}" class="text-blue-600 hover:text-blue-800 text-sm">Edit</a>
+                                <form action="{% url 'review:delete_review' rating.id %}" method="post" class="inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-red-600 hover:text-red-800 text-sm"
+                                            onclick="return confirm('Are you sure you want to delete this review?')">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if rating.review %}
+                    <div class="mt-4">
+                        <p class="text-gray-700">{{ rating.review }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <div class="p-8 text-center bg-gray-50 rounded-lg">
+                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                    </svg>
+                    <h3 class="mt-2 text-lg font-medium text-gray-900">No reviews yet</h3>
+                    <p class="mt-1 text-gray-500">Be the first to share your thoughts about this product.</p>
+                    {% if not request.user.is_authenticated %}
+                    <div class="mt-6">
+                        <a href="{% url 'authentication:login' %}?next={% url 'review:show_review' product.id %}" 
+                           class="inline-flex items-center px-4 py-2 bg-gray-800 text-white rounded-md hover:bg-gray-700">
+                            Sign In to Review
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Back Button -->
+        <div class="mt-8">
+            <a href="{% url 'products:product_list' %}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Back to Product List
+            </a>
+        </div>
+    </div>
+</div>
+
+{% include 'footer.html' %}
+{% endblock %}

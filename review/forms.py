@@ -1,7 +1,8 @@
 from django import forms
-from .models import ReviewEntry
+from .models import Rating
 
-class ReviewEntryForm(forms.ModelForm):
+class ReviewForm(forms.ModelForm):
     class Meta:
-        model = ReviewEntry
-        fields = ['review_text']
+        model = Rating
+        fields = ['score', 'review']
+

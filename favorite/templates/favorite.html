@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+
+{% load static %}
+{% block content %}
+{% include 'navbar.html' %}
+
+<div class="bg-white">
+    <div class="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24 lg:max-w-7xl lg:px-8">
+        <h2 class="text-xl font-bold text-gray-900">My Favorites</h2>
+
+        <div class="mt-8 grid grid-cols-1 gap-y-12 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4 xl:gap-x-8">
+            {% for favorite in favorites  %}
+                <div class="product-card">
+                    <div class="relative">
+                        <button class="like-btn absolute top-3 right-3 z-10 w-10 h-10 bg-white/70 rounded-full flex items-center justify-center hover:bg-white transition-all duration-300" 
+                            data-product-id="{{ favorite.product.id }}" onclick="showConfirmModal(this)">
+                            <span class="text-xl">💖</span>
+                        </button>
+
+                        <div class="relative h-72 w-full overflow-hidden rounded-lg">
+                            <img src="{{ favorite.product.product_image }}" alt="{{ favorite..product_name }}" class="h-full w-full object-cover object-center">
+                        </div>
+                        <div class="relative mt-4">
+                            <h3 class="text-sm font-medium text-gray-900">{{ favorite.product.product_name }}</h3>
+                            <p class="mt-1 text-sm text-gray-500">{{ favorite.product.description }}</p>
+                        </div>
+                        <div class="absolute inset-x-0 top-0 flex h-72 items-end justify-end overflow-hidden rounded-lg p-4">
+                            <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black opacity-50"></div>
+                            <p class="relative text-lg font-semibold text-white">Rp{{ favorite.product.price }}</p>
+                        </div>
+        
+                    </div>
+                    <div class="mt-6">
+                        {% if favorite.product.stock > 0 %}
+                            {% if user.profile.role == 'user' or not user.is_authenticated %}
+                                <button 
+                                onclick="addToCart('{{ favorite.product.id }}', '{{ favorite.product.product_name }}', '{{ favorite.product.product_image }}', '{{ favorite.product.price }}')" 
+                                data-stock="{{ favorite.product.stock }}"
+                                id="addToBagButton{{ favorite.product.id }}"
+                                class="relative flex items-center justify-center rounded-md border border-transparent bg-gray-100 px-8 py-2 text-sm font-medium text-gray-900 hover:bg-gray-200">
+                                Add to bag
+                                </button>
+                            {% endif %}
+                        {% else %}
+                            <button id="outOfStockButton{{ favorite.product.id }}" 
+                                disabled 
+                                class="relative flex items-center justify-center rounded-md border border-transparent bg-gray-300 px-8 py-2 text-sm font-medium text-gray-600 cursor-not-allowed hidden">
+                                Out of Stock
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            {% empty %}
+            <p>No favorite products yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 text-center">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">Remove from Favorites?</h3>
+        <p class="text-gray-600 mb-4">Are you sure you want to remove this item from your favorites?</p>
+        <div class="flex justify-center gap-4">
+            <button onclick="confirmRemove()" class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">Yes</button>
+            <button onclick="closeConfirmModal()" class="px-6 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-colors">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div id="cartModal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden" onclick="closeCartModal()">
+    <div class="bg-white rounded-lg shadow-xl p-6 max-w-sm w-full text-center" onclick="event.stopPropagation()">
+        <h3 class="text-xl font-bold text-gray-800 mb-2">Added to Cart!</h3>
+        <img id="modalProductImage" src="" alt="Product Image" class="w-20 h-20 mx-auto rounded-md mb-2">
+        <p id="modalProductName" class="text-gray-700 font-medium"></p>
+        <p id="modalProductPrice" class="text-gray-900 font-semibold"></p>
+        <div class="mt-4">
+            <button onclick="closeCartModal()" class="px-6 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<!-- Cart Notification Modal -->
+<div 
+    id="cartModal" 
+    class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden p-4"
+>
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full transform transition-all duration-300 scale-95 opacity-0 modal-content">
+        <div class="p-6">
+            <div class="flex items-center mb-4">
+                <img id="modalProductImage" src="" alt="Product" class="w-20 h-20 object-cover rounded-lg mr-4 shadow-md">
+                <div>
+                    <h3 id="modalProductName" class="text-xl font-bold text-gray-800 mb-1"></h3>
+                    <p id="modalProductPrice" class="text-gray-600 font-medium"></p>
+                </div>
+            </div>
+            <div class="bg-green-50 border border-green-200 p-3 rounded-lg mb-4">
+                <p class="text-green-700 font-semibold text-center">Successfully added to cart!</p>
+            </div>
+            <div class="flex space-x-3">
+                <button 
+                    onclick="closeCartModal()" 
+                    class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                >
+                    Continue Shopping
+                </button>
+                <a 
+                    href="{% url 'cart:show_cart' %}" 
+                    class="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center justify-center"
+                >
+                    View Cart
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Out of Stock Modal -->
+<div 
+    id="outOfStockModal" 
+    class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden p-4"
+>
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full transform transition-all duration-300 scale-95 opacity-0 modal-content">
+        <div class="p-6 text-center">
+            <div class="mb-4 flex justify-center">
+                <div class="bg-red-100 p-3 rounded-full">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Out of Stock</h3>
+            <p class="text-gray-600 mb-4">Sorry, this product is currently unavailable.</p>
+            <button 
+                onclick="closeOutOfStockModal()" 
+                class="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+            >
+                Okay
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    let selectedProduct;
+    function showConfirmModal(button) {
+    selectedProduct = button.getAttribute("data-product-id");
+    document.getElementById("confirmModal").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+        document.getElementById("confirmModal").classList.add("hidden");
+    }
+
+    function confirmRemove() {
+        fetch(`/favorite/toggle/${selectedProduct}/`, {  
+            method: 'POST',
+            headers: { 
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.status === "removed") {
+                // Remove the entire product card
+                const productCard = document.querySelector(`.product-card button[data-product-id="${selectedProduct}"]`).closest('.product-card');
+                if (productCard) {
+                    productCard.remove();
+                }
+                closeConfirmModal();
+            }
+        })
+        .catch(error => {
+            console.error("Error removing favorite:", error);
+            alert("Failed to remove favorite. Please try again.");
+        });
+    }
+    function addToCart(productId, productName, productImage, productPrice) {
+    fetch(`/cart/add/${productId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ quantity: 1 }) 
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            showCartModal(productName, productImage, productPrice);
+        } else if (data.status === 'out_of_stock') {
+            showOutOfStockModal();
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+
+function showCartModal(productName, productImage, productPrice) {
+    const modal = document.getElementById('cartModal');
+    document.getElementById('modalProductImage').src = productImage;
+    document.getElementById('modalProductName').textContent = productName;
+    document.getElementById('modalProductPrice').textContent = `Rp${productPrice}`;
+    
+    modal.classList.remove('hidden');
+    modal.querySelector('.modal-content').classList.add('scale-100', 'opacity-100');
+
+    setTimeout(closeCartModal, 3000);
+}
+
+function closeCartModal() {
+    const modal = document.getElementById('cartModal');
+    modal.classList.add('opacity-0');  
+    setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('opacity-0');
+    }, 300);
+}
+
+
+function showOutOfStockModal() {
+    const modal = document.getElementById('outOfStockModal');
+    modal.classList.remove('hidden');
+    modal.querySelector('.modal-content').classList.add('scale-100', 'opacity-100');
+}
+
+function closeOutOfStockModal() {
+    const modal = document.getElementById('outOfStockModal');
+    modal.querySelector('.modal-content').classList.remove('scale-100', 'opacity-100');
+    setTimeout(() => modal.classList.add('hidden'), 10);
+}
+  
+</script>
+    
+{% include 'footer.html' %}
+{% endblock content %}

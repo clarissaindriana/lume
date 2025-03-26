@@ -20,11 +20,11 @@ from django.urls import include, path
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('main.urls')),
-    path('katalog/', include('katalog.urls')),
     path('cart/', include('cart.urls')),
-    path('cart/', include('purchase.urls')),
+    path('purchase/', include('purchase.urls')),
     path('review/', include('review.urls')),
     path('authentication/', include('authentication.urls')),
     path('message/', include('message.urls')),
     path('products/', include('products.urls')),
+    path('favorite/', include('favorite.urls')),
 ]

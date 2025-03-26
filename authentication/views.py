@@ -7,6 +7,10 @@ from authentication.forms import ProfileUpdateForm
 from authentication.models import Profile
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
+from cart.models import CartItem  
+from products.models import Product
+from django.utils.crypto import get_random_string
+from django.contrib.auth import authenticate
 
 
 def register(request):
@@ -22,21 +26,79 @@ def register(request):
 
 
 def login_user(request):
-   if request.method == 'POST':
-      form = CustomLoginForm(data=request.POST)
-
-      if form.is_valid():
-            user = form.get_user()
+    # Print debug info
+    print(f"Session login_attempts: {request.session.get('login_attempts', 0)}")
+    print(f"Session captcha_text: {request.session.get('captcha_text', 'None')}")
+    
+    # Initialize error message
+    error_message = None
+    
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        entered_captcha = request.POST.get('captcha')
+        
+        # Check if captcha is required and valid
+        captcha_required = request.session.get('login_attempts', 0) >= 5
+        
+        if captcha_required:
+            expected_captcha = request.session.get('captcha_text', '')
+            print(f"Entered captcha: '{entered_captcha}', Expected captcha: '{expected_captcha}'")
+            
+            # If captcha is required but invalid, don't even try to authenticate
+            if not expected_captcha or entered_captcha != expected_captcha:
+                request.session['login_attempts'] = request.session.get('login_attempts', 0) + 1
+                generate_captcha(request)
+                error_message = "Incorrect captcha, please try again."
+                
+                # Create form with the entered username/password but don't validate
+                form = CustomLoginForm(request=request)
+                form.fields['username'].initial = username
+                
+                context = {
+                    'form': form,
+                    'show_captcha': True,
+                    'captcha_text': request.session.get('captcha_text', ''),
+                    'error_message': error_message
+                }
+                return render(request, 'login.html', context)
+        
+        # If we get here, either captcha is not required or it's valid
+        # Now try to authenticate
+        user = authenticate(request, username=username, password=password)
+        
+        if user is not None:
             login(request, user)
-            if(user.profile.role == "user"):
-                return redirect('main:show_mainpage')
-            elif(user.profile.role == "seller"):
-                return redirect('products:product_list')
+            request.session['login_attempts'] = 0  # Reset hitungan gagal login
+            request.session.pop('captcha_text', None)  # Hapus captcha setelah login sukses
+            return redirect('main:show_mainpage')
+        else:
+            # Login failed, increment attempts
+            request.session['login_attempts'] = request.session.get('login_attempts', 0) + 1
+            error_message = "Invalid username or password."
+            
+            # Generate captcha if needed
+            if request.session.get('login_attempts', 0) >= 5:
+                generate_captcha(request)
+    
+    # For GET requests or failed POST requests
+    form = CustomLoginForm(request=request)
+    
+    # Show captcha if needed
+    show_captcha = request.session.get('login_attempts', 0) >= 5
+    if show_captcha and not request.session.get('captcha_text'):
+        generate_captcha(request)
+    
+    context = {
+        'form': form,
+        'show_captcha': show_captcha,
+        'captcha_text': request.session.get('captcha_text', ''),
+        'error_message': error_message
+    }
+    return render(request, 'login.html', context)
 
-   else:
-      form = CustomLoginForm(request)
-   context = {'form': form}
-   return render(request, 'login.html', context)
+
+
 
 @login_required(login_url='authentication:login')
 def logout_user(request):
@@ -87,3 +149,13 @@ def change_password(request):
     return render(request, 'change_password.html', {
         'form': form
     })
+
+def generate_captcha(request):
+    """Function untuk generate captcha baru"""
+    captcha_text = get_random_string(length=5, allowed_chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789')
+    request.session['captcha_text'] = captcha_text
+    print(f"Generated captcha: {captcha_text}")
+    return captcha_text
+
+
+

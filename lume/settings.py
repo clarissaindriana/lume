@@ -24,7 +24,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-axw@$gc!6!etryh+++wldvyyjg1b&iu%j5dl)mm4y66+16todl'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "152.118.29.233"]
 
@@ -39,13 +39,13 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'main',
-    'katalog',
     'cart',
     'purchase',
     'review',
     'authentication',
     'message',
     'products',
+    'favorite'
 ]
 
 MIDDLEWARE = [
@@ -86,10 +86,10 @@ WSGI_APPLICATION = 'lume.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / "db.sqlite3",
+        'NAME': BASE_DIR / 'db.sqlite3',
+
     }
 }
-
 
 
 # Password validation
