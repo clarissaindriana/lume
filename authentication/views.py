@@ -7,6 +7,8 @@ from authentication.forms import ProfileUpdateForm
 from authentication.models import Profile
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
+from cart.models import CartItem  
+from products.models import Product
 
 
 def register(request):
@@ -22,21 +24,43 @@ def register(request):
 
 
 def login_user(request):
-   if request.method == 'POST':
-      form = CustomLoginForm(data=request.POST)
+    if request.method == 'POST':
+        form = CustomLoginForm(data=request.POST)
 
-      if form.is_valid():
+        if form.is_valid():
             user = form.get_user()
             login(request, user)
-            if(user.profile.role == "user"):
+
+            # Migrate session cart to database
+            session_cart = request.session.get('cart', {})
+            for product_id, item in session_cart.items():
+                try:
+                    product = Product.objects.get(id=product_id)
+                    cart_item, created = CartItem.objects.get_or_create(
+                        user=user, product=product,
+                        defaults={'quantity': item['quantity']}
+                    )
+                    if not created:
+                        cart_item.quantity += item['quantity']
+                        cart_item.save()
+                except Product.DoesNotExist:
+                    continue
+
+            # Bersihkan session cart setelah migrasi
+            request.session['cart'] = {}
+            request.session.modified = True
+
+            # Redirect sesuai role user
+            if user.profile.role == "user":
                 return redirect('main:show_mainpage')
-            elif(user.profile.role == "seller"):
+            elif user.profile.role == "seller":
                 return redirect('products:product_list')
 
-   else:
-      form = CustomLoginForm(request)
-   context = {'form': form}
-   return render(request, 'login.html', context)
+    else:
+        form = CustomLoginForm()
+
+    context = {'form': form}
+    return render(request, 'login.html', context)
 
 @login_required(login_url='authentication:login')
 def logout_user(request):

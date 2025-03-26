@@ -44,7 +44,8 @@ INSTALLED_APPS = [
     'review',
     'authentication',
     'message',
-    'products'
+    'products',
+    'favorite'
 ]
 
 MIDDLEWARE = [
