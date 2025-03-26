@@ -1,119 +1,184 @@
 {% extends 'base.html' %}
 
 {% load static %}
+
 {% block content %}
 {% include 'navbar.html' %}
 
-<div class="bg-white">
-    <div class="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24 lg:px-0">
-      <h1 class="text-center text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Shopping Cart</h1>
-  
-      <form action="{% url 'purchase:show_purchase' %}" class="mt-12">
-        <section aria-labelledby="cart-heading">
-          <h2 id="cart-heading" class="sr-only">Items in your shopping cart</h2>
-  
-          <ul role="list" class="divide-y divide-gray-200 border-b border-t border-gray-200">
-            <li class="flex py-6">
-              <div class="flex-shrink-0">
-                <img src="{% static 'images/mainpage_4.jpeg' %}" alt="Front side of mint cotton t-shirt with wavey lines pattern." class="h-24 w-24 rounded-md object-cover object-center sm:h-32 sm:w-32">
-              </div>
-  
-              <div class="ml-4 flex flex-1 flex-col sm:ml-6">
-                <div>
-                  <div class="flex justify-between">
-                    <h4 class="text-sm">
-                      <a href="#" class="font-medium text-gray-700 hover:text-gray-800">Artwork Tee</a>
-                    </h4>
-                    <p class="ml-4 text-sm font-medium text-gray-900">$32.00</p>
-                  </div>
-                  <p class="mt-1 text-sm text-gray-500">Mint</p>
-                  <p class="mt-1 text-sm text-gray-500">Medium</p>
-                </div>
-  
-                <div class="mt-4 flex flex-1 items-end justify-between">
-                  <p class="flex items-center space-x-2 text-sm text-gray-700">
-                    <svg class="h-5 w-5 flex-shrink-0 text-green-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                      <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
-                    </svg>
-                    <span>In stock</span>
-                  </p>
-                  <div class="ml-4">
-                    <button type="button" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
-                      <span>Remove</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </li>
-            <li class="flex py-6">
-              <div class="flex-shrink-0">
-                <img src="{% static 'images/mainpage_5.jpeg' %}" alt="Front side of charcoal cotton t-shirt." class="h-24 w-24 rounded-md object-cover object-center sm:h-32 sm:w-32">
-              </div>
-  
-              <div class="ml-4 flex flex-1 flex-col sm:ml-6">
-                <div>
-                  <div class="flex justify-between">
-                    <h4 class="text-sm">
-                      <a href="#" class="font-medium text-gray-700 hover:text-gray-800">Basic Tee</a>
-                    </h4>
-                    <p class="ml-4 text-sm font-medium text-gray-900">$32.00</p>
-                  </div>
-                  <p class="mt-1 text-sm text-gray-500">Charcoal</p>
-                  <p class="mt-1 text-sm text-gray-500">Large</p>
-                </div>
-  
-                <div class="mt-4 flex flex-1 items-end justify-between">
-                  <p class="flex items-center space-x-2 text-sm text-gray-700">
-                    <svg class="h-5 w-5 flex-shrink-0 text-gray-300" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-13a.75.75 0 00-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 000-1.5h-3.25V5z" clip-rule="evenodd" />
-                    </svg>
-                    <span>Will ship in 7-8 years</span>
-                  </p>
-                  <div class="ml-4">
-                    <button type="button" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
-                      <span>Remove</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </li>
-  
-            <!-- More products... -->
-          </ul>
-        </section>
-  
-        <!-- Order summary -->
-        <section aria-labelledby="summary-heading" class="mt-10">
-          <h2 id="summary-heading" class="sr-only">Order summary</h2>
-  
-          <div>
-            <dl class="space-y-4">
-              <div class="flex items-center justify-between">
-                <dt class="text-base font-medium text-gray-900">Subtotal</dt>
-                <dd class="ml-4 text-base font-medium text-gray-900">$96.00</dd>
-              </div>
-            </dl>
-            <p class="mt-1 text-sm text-gray-500">Shipping and taxes will be calculated at checkout.</p>
-          </div>
-  
-          <div class="mt-10">
-            <button type="submit" class="w-full rounded-md border border-transparent bg-indigo-600 px-4 py-3 text-base font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-gray-50">Checkout</button>
-         </div>
-  
-          <div class="mt-6 text-center text-sm">
-            <p>
-              or
-              <a href="{% url 'katalog:show_product' %}" class="font-medium text-indigo-600 hover:text-indigo-500">
-                Continue Shopping
-                <span aria-hidden="true"> &rarr;</span>
-              </a>
-            </p>
-          </div>
-        </section>
-      </form>
-    </div>
-  </div>
+<div class="bg-gray-50 min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mx-auto bg-white shadow-lg rounded-lg overflow-hidden">
+        <div class="px-6 py-4 bg-gray-100 border-b border-gray-200">
+            <h1 class="text-2xl font-bold text-gray-800">Your Shopping Cart</h1>
+        </div>
 
-  
+        {% if cart %}
+        <div class="divide-y divide-gray-200">
+            {% for key, item in cart.items %}
+            <div id="cart-item-{{ key }}" class="flex items-center p-4 hover:bg-gray-50 transition-colors" data-stock="{{ item.stock }}">
+              <!-- Product Image -->
+              <div class="flex-shrink-0 mr-4">
+                  <img 
+                      src="{{ item.image }}" 
+                      alt="{{ item.name }}" 
+                      class="w-20 h-20 object-cover rounded-md"
+                      onerror="this.src='https://i.pinimg.com/736x/a9/29/16/a92916d371b56dbbbde21dd289aa13c8.jpg'"
+                  >
+              </div>
+          
+              <!-- Product Details -->
+              <div class="flex-grow">
+                  <div class="flex justify-between items-center">
+                      <h3 class="text-lg font-semibold text-gray-800">{{ item.name }}</h3>
+                      <p class="text-gray-600 font-medium">Rp{{ item.price|floatformat:0 }}</p>
+                  </div>
+              </div>
+          
+              <!-- Quantity Controls -->
+              <div class="flex items-center space-x-3 ml-4">
+                  <button 
+                      onclick="updateQuantity('{{ key }}', 'decrease')" 
+                      class="bg-gray-200 text-gray-700 rounded-full w-8 h-8 flex items-center justify-center hover:bg-gray-300 transition"
+                  >
+                      -
+                  </button>
+                  <span id="cart-quantity-{{ key }}" class="text-lg font-medium">{{ item.quantity }}</span>
+                  <button 
+                      onclick="updateQuantity('{{ key }}', 'increase')" 
+                      class="bg-indigo-500 text-white rounded-full w-8 h-8 flex items-center justify-center hover:bg-indigo-600 transition"
+                  >
+                      +
+                  </button>
+              </div>
+          </div>
+                    
+            {% endfor %}
+        </div>
+
+        <!-- Cart Summary -->
+        <div class="px-6 py-4 bg-gray-100 border-t border-gray-200 flex justify-between items-center">
+            <span class="text-xl font-bold text-gray-800">Total</span>
+            <span class="text-2xl font-bold text-indigo-600">Rp{{ total_price|floatformat:0 }}</span>
+        </div>
+
+        <div class="p-6">
+            <button 
+                class="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition"
+            >
+                Proceed to Checkout
+            </button>
+        </div>
+
+        {% else %}
+        <div class="text-center py-12">
+            <p class="text-gray-600 text-xl">Your cart is empty</p>
+            <a href="{% url 'products:product_list' %}" class="mt-4 inline-block bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700">
+                Continue Shopping
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Modal for Out of Stock Notification -->
+<div 
+id="confirmModal" 
+class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center"
+>
+<div class="bg-white rounded-lg p-6 max-w-sm w-full">
+    <h2 class="text-xl font-bold mb-4 text-gray-800">Out of Stock!</h2>
+    <p id="modalMessage" class="text-gray-600 mb-6"></p>
+    <div class="flex justify-center">
+        <button 
+            onclick="closeModal()" 
+            class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+        >
+            OK
+        </button>
+    </div>
+</div>
+</div>
+
+
+<script>
+function updateQuantity(productKey, action) {
+    const quantityElement = document.getElementById(`cart-quantity-${productKey}`);
+    let currentQuantity = parseInt(quantityElement.innerText);
+    const cartItemElement = quantityElement.closest('[id^="cart-item-"]');
+    const totalPriceElement = document.querySelector('.text-2xl.font-bold.text-indigo-600');
+
+    // Ambil harga satuan produk
+    const priceElement = cartItemElement.querySelector('.text-gray-600.font-medium');
+    const unitPrice = parseFloat(priceElement.textContent.replace('Rp', '').replace(/\./g, ''));
+
+    // Ambil stok produk dari data-atribut
+    const maxStock = parseInt(cartItemElement.dataset.stock);  
+
+    let newQuantity = currentQuantity;
+
+    // Tentukan aksi untuk tambah atau kurangi kuantitas
+    if (action === 'increase') {
+        // Pastikan kuantitas tidak melebihi stok
+        if (newQuantity < maxStock) {
+            newQuantity = currentQuantity + 1;
+        } else {
+            showModal('Stok tidak cukup untuk produk ini');
+            return;  // Jika stok habis, hentikan perubahan kuantitas
+        }
+    } else if (action === 'decrease' && currentQuantity > 1) {
+        newQuantity = currentQuantity - 1;
+    } else if (action === 'decrease' && currentQuantity === 1) {
+        return;  // Menghentikan proses jika kuantitas sudah 1
+    }
+
+    // Kirim request ke server untuk memperbarui kuantitas
+        fetch(`/cart/${action === 'increase' ? 'add' : 'delete'}/${productKey}/`, {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": "{{ csrf_token }}",
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+            'quantity': 1  // Ubah hanya 1 setiap klik
+        })
+    })
+
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === "success") {
+            quantityElement.innerText = newQuantity;
+
+            // Hitung ulang total harga secara manual
+            const cartItems = document.querySelectorAll('[id^="cart-item-"]');
+            let totalPrice = 0;
+
+            cartItems.forEach(item => {
+                const itemQuantity = parseInt(item.querySelector('[id^="cart-quantity-"]').textContent);
+                const itemPriceText = item.querySelector('.text-gray-600.font-medium').textContent;
+                const itemPrice = parseFloat(itemPriceText.replace('Rp', '').replace(/\./g, ''));
+                totalPrice += itemQuantity * itemPrice;
+            });
+
+            // Update total harga
+            totalPriceElement.textContent = `Rp${totalPrice.toLocaleString('id-ID').replace(/,/g, '.')}`;
+        }
+    })
+    .catch(error => {
+        console.error("Error:", error);
+        alert("Terjadi kesalahan saat memperbarui kuantitas");
+    });
+}
+
+function showModal(message) {
+    const modal = document.getElementById('confirmModal');
+    const modalMessage = document.getElementById('modalMessage');
+    modalMessage.textContent = message;
+    modal.classList.remove('hidden');
+}
+
+function closeModal() {
+    const modal = document.getElementById('confirmModal');
+    modal.classList.add('hidden');
+}
+</script>
+
 {% include 'footer.html' %}
 {% endblock content %}
