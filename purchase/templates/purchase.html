@@ -4,86 +4,105 @@
 {% block content %}
 {% include 'navbar.html' %}
 
-<div class="bg-white">
-    <div class="relative mx-auto grid max-w-7xl grid-cols-1 gap-x-16 lg:grid-cols-2 lg:px-8 xl:gap-x-48">
-        <h1 class="sr-only">Order information</h1>
+<div class="bg-white py-12">
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 gap-x-16 lg:grid-cols-2 lg:gap-x-48">
+            <div class="lg:col-start-2">
+                <section aria-labelledby="summary-heading" class="bg-gray-50 rounded-lg p-6">
+                    <h2 id="summary-heading" class="text-lg font-medium text-gray-900 border-b border-gray-200 pb-4">Order summary</h2>
   
-        <section aria-labelledby="summary-heading" class="bg-gray-50 px-4 pb-10 pt-16 sm:px-6 lg:col-start-2 lg:row-start-1 lg:bg-transparent lg:px-0 lg:pb-16">
-            <div class="mx-auto max-w-lg lg:max-w-none">
-                <h2 id="summary-heading" class="text-lg font-medium text-gray-900">Order summary</h2>
+                    <ul role="list" class="divide-y divide-gray-200 text-sm font-medium text-gray-900">
+                        {% for item in cart_items %}
+                        <li class="flex items-center space-x-4 py-6">
+                            <img src="{{ item.product.product_image.url }}" 
+                                 alt="{{ item.product.product_name }}" 
+                                 class="h-20 w-20 flex-none rounded-md object-cover object-center">
+                            <div class="flex-auto space-y-1">
+                                <h3>{{ item.product.product_name }}</h3>
+                                <p class="text-gray-500">Quantity: {{ item.quantity }}</p>
+                            </div>
+                            <p class="flex-none text-base font-medium">Rp{{ item.product.price|floatformat:0 }}</p>
+                        </li>
+                        {% endfor %}
+                    </ul>
   
-                <ul role="list" class="divide-y divide-gray-200 text-sm font-medium text-gray-900">
-                    {% for item in cart_items %}
-                    <li class="flex items-center space-x-4 py-6">
-                        <img src="{{ item.product.product_image.url }}" 
-                             alt="{{ item.product.product_name }}" 
-                             class="h-20 w-20 flex-none rounded-md object-cover object-center">
-                        <div class="flex-auto space-y-1">
-                            <h3>{{ item.product.product_name }}</h3>
-                            <p class="text-gray-500">Quantity: {{ item.quantity }}</p>
+                    <div class="space-y-4 border-t border-gray-200 pt-6 text-sm font-medium text-gray-900">
+                        <div class="flex items-center justify-between">
+                            <dt class="text-gray-600">Subtotal</dt>
+                            <dd>Rp{{ total_price|floatformat:0 }}</dd>
                         </div>
-                        <p class="flex-none text-base font-medium">Rp{{ item.product.price|floatformat:0 }}</p>
-                    </li>
-                    {% endfor %}
-                </ul>
   
-                <dl class="hidden space-y-6 border-t border-gray-200 pt-6 text-sm font-medium text-gray-900 lg:block">
-                    <div class="flex items-center justify-between">
-                        <dt class="text-gray-600">Subtotal</dt>
-                        <dd>Rp{{ total_price|floatformat:0 }}</dd>
+                        <div class="flex items-center justify-between">
+                            <dt class="font-medium text-gray-900">Order total</dt>
+                            <dd class="font-medium text-indigo-600">Rp{{ total_price|floatformat:0 }}</dd>
+                        </div>
                     </div>
-  
-                    <div class="flex items-center justify-between pt-4">
-                        <dt class="font-medium text-gray-900">Order total</dt>
-                        <dd class="font-medium text-indigo-600">Rp{{ total_price|floatformat:0 }}</dd>
-                    </div>
-                </dl>
+                </section>
             </div>
-        </section>
   
-        <form id="purchase-form" method="POST" class="px-4 pb-36 pt-16 sm:px-6 lg:col-start-1 lg:row-start-1 lg:px-0 lg:pb-16">
-            {% csrf_token %}
-            <div class="mx-auto max-w-lg lg:max-w-none">
-                <section aria-labelledby="shipping-heading" class="mt-10">
-                    <h2 id="shipping-heading" class="text-lg font-medium text-gray-900">Shipping Information</h2>
+            <div class="lg:col-start-1 lg:row-start-1">
+                <form id="purchase-form" method="POST" class="bg-white rounded-lg p-6 border border-gray-200">
+                    {% csrf_token %}
+                    <h2 id="shipping-heading" class="text-lg font-medium text-gray-900 border-b border-gray-200 pb-4">Shipping Information</h2>
   
-                    <div class="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-3">
-                        <div class="sm:col-span-3">
+                    <div class="mt-6 grid grid-cols-1 gap-y-6">
+                        <div>
                             <label for="{{ purchase_form.full_name.id_for_label }}" class="block text-sm font-medium text-gray-700">Full Name</label>
                             {{ purchase_form.full_name }}
                             {% if purchase_form.full_name.errors %}
                             <p class="mt-2 text-sm text-red-600">{{ purchase_form.full_name.errors.0 }}</p>
                             {% endif %}
                         </div>
-                        <div class="sm:col-span-3">
+                        <div>
                             <label for="{{ purchase_form.phone.id_for_label }}" class="block text-sm font-medium text-gray-700">Phone Number</label>
                             {{ purchase_form.phone }}
                             {% if purchase_form.phone.errors %}
                             <p class="mt-2 text-sm text-red-600">{{ purchase_form.phone.errors.0 }}</p>
                             {% endif %}
                         </div>
-                        <div class="sm:col-span-3">
+                        <div>
                             <label for="{{ purchase_form.address.id_for_label }}" class="block text-sm font-medium text-gray-700">Full Address</label>
                             {{ purchase_form.address }}
                             {% if purchase_form.address.errors %}
                             <p class="mt-2 text-sm text-red-600">{{ purchase_form.address.errors.0 }}</p>
                             {% endif %}
                         </div>
-                        <div class="sm:col-span-3">
+                        <div>
                             <label for="{{ purchase_form.notes.id_for_label }}" class="block text-sm font-medium text-gray-700">Additional Notes (Optional)</label>
                             {{ purchase_form.notes }}
                         </div>
                     </div>
-                </section>
   
-                <div class="mt-10 border-t border-gray-200 pt-6 sm:flex sm:items-center sm:justify-between">
-                    <button type="submit" 
-                            class="w-full rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-gray-50 sm:order-last sm:ml-6 sm:w-auto">
-                        Complete Purchase
-                    </button>
-                </div>
+                    <div class="mt-6 pt-4 border-t border-gray-200">
+                        <button type="submit" 
+                                class="w-full rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-gray-50">
+                            Complete Purchase
+                        </button>
+                    </div>
+                </form>
             </div>
-        </form>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Confirmation Modal -->
+<div id="payment-confirmation-modal" class="fixed inset-0 z-50 hidden bg-black bg-opacity-50 flex items-center justify-center">
+    <div class="bg-white rounded-lg p-6 max-w-md w-full">
+        <div class="flex justify-between items-center border-b pb-4">
+            <h2 class="text-lg font-semibold">Confirm Payment</h2>
+            <button id="close-modal" class="text-gray-500 hover:text-gray-700">&times;</button>
+        </div>
+        <div id="bank-card-details" class="mt-4">
+            <!-- Bank card details will be dynamically inserted here -->
+        </div>
+        <div class="mt-6 flex space-x-4">
+            <button id="confirm-payment" class="flex-1 bg-indigo-600 text-white py-2 rounded hover:bg-indigo-700">
+                Confirm Payment
+            </button>
+            <button id="cancel-payment" class="flex-1 bg-gray-400 text-white py-2 rounded hover:bg-gray-500">
+                Cancel
+            </button>
+        </div>
     </div>
 </div>
 
@@ -91,7 +110,52 @@
 document.getElementById('purchase-form').addEventListener('submit', function(e) {
     e.preventDefault();
     
-    const formData = new FormData(e.target);
+    // Check if user has a registered bank card
+    fetch("{% url 'authentication:check_bank_card' %}")
+    .then(response => response.json())
+    .then(data => {
+        if (!data.has_bank_card) {
+            // Redirect to bank card registration
+            window.location.href = "{% url 'authentication:add_bank_card' %}";
+        } else {
+            // Show payment confirmation modal
+            showPaymentConfirmationModal(data.bank_card);
+        }
+    })
+    .catch(error => {
+        console.error('Error checking bank card:', error);
+        alert('An error occurred while processing your request');
+    });
+});
+
+function showPaymentConfirmationModal(bankCard) {
+    const modalContent = `
+        <div class="space-y-2">
+            <p><strong>Card Holder:</strong> ${bankCard.card_holder_name}</p>
+            <p><strong>Card Number:</strong> **** **** **** ${bankCard.card_number.slice(-4)}</p>
+            <p><strong>Bank:</strong> ${bankCard.bank}</p>
+            <p><strong>Expiry Date:</strong> ${bankCard.expiry_date}</p>
+        </div>
+    `;
+
+    document.getElementById('bank-card-details').innerHTML = modalContent;
+    document.getElementById('payment-confirmation-modal').classList.remove('hidden');
+
+    document.getElementById('close-modal').addEventListener('click', () => {
+        document.getElementById('payment-confirmation-modal').classList.add('hidden');
+    });
+
+    document.getElementById('confirm-payment').addEventListener('click', () => {
+        processPurchase();
+    });
+
+    document.getElementById('cancel-payment').addEventListener('click', () => {
+        document.getElementById('payment-confirmation-modal').classList.add('hidden');
+    });
+}
+
+function processPurchase() {
+    const formData = new FormData(document.getElementById('purchase-form'));
     
     fetch("{% url 'purchase:process_purchase' %}", {
         method: 'POST',
@@ -103,13 +167,14 @@ document.getElementById('purchase-form').addEventListener('submit', function(e) 
     .then(response => response.json())
     .then(data => {
         if (data.status === 'success') {
-            // Use the shipment_url returned from the server
+            // Hide payment confirmation modal
+            document.getElementById('payment-confirmation-modal').classList.add('hidden');
+            
+            // Redirect to shipment page
             window.location.href = data.shipment_url;
         } else {
-            // Display error messages
             alert(data.message || 'An error occurred during purchase');
             
-            // If detailed form errors are returned
             if (data.errors) {
                 Object.keys(data.errors).forEach(field => {
                     const errorElement = document.querySelector(`#id_${field} + p`) || 
@@ -126,7 +191,7 @@ document.getElementById('purchase-form').addEventListener('submit', function(e) 
         console.error('Error:', error);
         alert('An error occurred during purchase');
     });
-});
+}
 </script>
 
 {% include 'footer.html' %}

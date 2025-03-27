@@ -4,7 +4,7 @@ class PurchaseForm(forms.Form):
     full_name = forms.CharField(
         max_length=100, 
         widget=forms.TextInput(attrs={
-            'class': 'block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm',
+            'class': 'appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm',
             'placeholder': 'Enter your full name'
         }),
         error_messages={
@@ -15,7 +15,7 @@ class PurchaseForm(forms.Form):
     phone = forms.CharField(
         max_length=20, 
         widget=forms.TextInput(attrs={
-            'class': 'block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm',
+            'class': 'appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm',
             'placeholder': 'Enter your phone number',
             'type': 'tel'
         }),
@@ -26,7 +26,7 @@ class PurchaseForm(forms.Form):
     
     address = forms.CharField(
         widget=forms.Textarea(attrs={
-            'class': 'block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm',
+            'class': 'appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm resize-none',
             'placeholder': 'Enter your full shipping address',
             'rows': 3
         }),
@@ -38,7 +38,7 @@ class PurchaseForm(forms.Form):
     notes = forms.CharField(
         required=False,
         widget=forms.Textarea(attrs={
-            'class': 'block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm',
+            'class': 'appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm resize-none',
             'placeholder': 'Additional notes (Optional)',
             'rows': 2
         })
