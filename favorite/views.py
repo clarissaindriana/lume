@@ -5,7 +5,7 @@ from .models import Favorite
 from products.models import Product
 from uuid import UUID
 
-@login_required
+@login_required(login_url='authentication:login')
 def toggle_favorite(request, product_id):
     try:
         # Directly use the product_id as it should already be a UUID
@@ -28,7 +28,7 @@ def toggle_favorite(request, product_id):
         print(f"Error in toggle_favorite: {e}")
         return JsonResponse({"status": "error", "message": str(e)}, status=400)
 
-@login_required
+@login_required(login_url='authentication:login')
 def favorite_list(request):
     favorites = Favorite.objects.filter(user=request.user).select_related('product')
     return render(request, "favorite.html", {"favorites": favorites})

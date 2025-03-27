@@ -31,20 +31,33 @@
             {% for product in products %}
                 <div class="product-card">
                     <div class="relative">
+                        {% if user.profile.role == 'user' %}
                         <button 
                             class="like-btn absolute top-3 right-3 z-10 w-10 h-10 bg-white/70 rounded-full flex items-center justify-center hover:bg-white transition-all duration-300" 
                             data-product-id="{{ product.id }}"
                         >
                             <span class="text-xl">❤️</span>
                         </button>
+                        {% endif %}
                         <a href="{% url 'review:show_review' product.id %}" class="block">
                             <div class="relative h-72 w-full overflow-hidden rounded-lg">
                                 <img src="{{ product.product_image }}" alt="{{ product.product_name }}" class="h-full w-full object-cover object-center">
                                 <!-- Favorite Button -->
                             </div>
                             <div class="relative mt-4">
-                                <h3 class="text-sm font-medium text-gray-900">{{ product.product_name }}</h3>
-                                <p class="mt-1 text-sm text-gray-500">{{ product.description }}</p>
+                                <div class="flex items-center space-x-3">
+                                    <div>
+                                        <h3 class="text-md font-semibold text-gray-900 tracking-tight">
+                                            {{ product.user.profile.display_name }}
+                                        </h3>
+                                        <h4 class="text-sm font-medium text-gray-600">
+                                            {{ product.product_name }}
+                                        </h4>
+                                    </div>
+                                </div>
+                                <p class="mt-2 text-sm text-gray-500 pl-13">
+                                    {{ product.description }}
+                                </p>
                             </div>
                             <div class="absolute inset-x-0 top-0 flex h-72 items-end justify-end overflow-hidden rounded-lg p-4">
                                 <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black opacity-50"></div>
