@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 
 from pathlib import Path
 import os
+import ssl
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -39,10 +40,13 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'main',
-    'katalog',
     'cart',
     'purchase',
     'review',
+    'authentication',
+    'message',
+    'products',
+    'favorite'
 ]
 
 MIDDLEWARE = [
@@ -82,12 +86,9 @@ WSGI_APPLICATION = 'lume.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DB_NAME'),
-        'USER': os.getenv('DB_USERNAME'),
-        'PASSWORD': os.getenv('DB_PASSWORD'),
-        'HOST': os.getenv('DB_HOST'),
-        'PORT': os.getenv('DB_PORT'),
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+
     }
 }
 
@@ -138,3 +139,16 @@ else:
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Email Configuration
+
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 465
+EMAIL_USE_SSL = True  
+EMAIL_USE_TLS = False
+EMAIL_HOST_USER = 'lume.marketplacepkpl@gmail.com'  
+EMAIL_HOST_PASSWORD = 'cqvh vudp bbzh sfms'  
+DEFAULT_FROM_EMAIL = 'lume.marketplacepkpl@gmail.com'  
+
+ssl._create_default_https_context = ssl._create_unverified_context

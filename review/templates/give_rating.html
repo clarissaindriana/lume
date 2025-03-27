@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+{% include 'navbar.html' %}
+
+<div class="bg-white py-16">
+    <div class="mx-auto max-w-2xl px-4 sm:px-6 lg:max-w-7xl lg:px-8">
+        <div class="flex justify-between items-start mb-8">
+            <div>
+                <h2 class="text-2xl font-semibold text-gray-900">{{ product.product_name }}</h2>
+                <p class="text-gray-600 mt-2">Price: Rp{{ product.price }}</p>
+            </div>
+        </div>
+        
+        <div class="bg-gray-50 p-6 rounded-lg">
+            <h3 class="text-lg font-medium text-gray-700 mb-6">Rate this product</h3>
+            
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="space-y-6">
+                    <!-- Star Rating -->
+                    <div class="flex flex-col">
+                        <label class="text-gray-600 mb-2">Your Rating:</label>
+                        <div class="flex items-center space-x-1" id="star-rating">
+                            {% for i in "12345" %}
+                            <label class="cursor-pointer">
+                                <input type="radio" name="score" value="{{ i }}" class="hidden peer" 
+                                       {% if rating_instance and rating_instance.score == i|add:0 %}checked{% endif %}>
+                                <svg class="w-8 h-8 peer-checked:text-yellow-400 text-gray-300" 
+                                     aria-hidden="true" xmlns="http://www.w3.org/2000/svg" 
+                                     fill="currentColor" viewBox="0 0 22 20">
+                                    <path d="M20.924 7.625a1.523 1.523 0 0 0-1.238-1.044l-5.051-.734-2.259-4.577a1.534 1.534 0 0 0-2.752 0L7.365 5.847l-5.051.734A1.535 1.535 0 0 0 1.463 9.2l3.656 3.563-.863 5.031a1.532 1.532 0 0 0 2.226 1.616L11 17.033l4.518 2.375a1.534 1.534 0 0 0 2.226-1.617l-.863-5.03L20.537 9.2a1.523 1.523 0 0 0 .387-1.575Z"/>
+                                </svg>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <!-- Review Text Section -->
+                    <div class="flex flex-col mt-6">
+                        <label for="review-text" class="text-gray-600 mb-2">Your Review:</label>
+                        <textarea id="review-text" name="review" rows="4" 
+                                class="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-gray-500"
+                                placeholder="Write your review here...">{% if rating_instance and rating_instance.review %}{{ rating_instance.review }}{% endif %}</textarea>
+                    </div>
+
+
+                </div>
+
+                <div class="mt-8 flex justify-end space-x-4">
+                    <a href="{% url 'review:show_review' product.id %}" class="px-6 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">
+                        Cancel
+                    </a>
+                    <button type="submit" class="px-6 py-2 bg-black text-white rounded-md hover:bg-grey-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Submit Review
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const stars = document.querySelectorAll('#star-rating input[type="radio"]');
+        
+        stars.forEach((star, index) => {
+            star.addEventListener('change', function() {
+                // Update visual stars
+                stars.forEach((s, i) => {
+                    const svg = s.nextElementSibling;
+                    if (i <= index) {
+                        svg.classList.remove('text-gray-300');
+                        svg.classList.add('text-yellow-400');
+                    } else {
+                        svg.classList.remove('text-yellow-400');
+                        svg.classList.add('text-gray-300');
+                    }
+                });
+
+            });
+
+            if (star.checked) {
+                for (let i = 0; i <= index; i++) {
+                    stars[i].nextElementSibling.classList.remove('text-gray-300');
+                    stars[i].nextElementSibling.classList.add('text-yellow-400');
+                }
+            }
+        });
+    });
+</script>
+
+{% include 'footer.html' %}
+{% endblock %}
