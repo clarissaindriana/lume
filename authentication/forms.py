@@ -8,14 +8,6 @@ from django.contrib.auth.forms import PasswordChangeForm
 from authentication.models import BankCard
 from django.core.validators import RegexValidator
 
-# forms.py
-from django import forms
-from django.contrib.auth.models import User
-from django.contrib.auth.forms import UserCreationForm
-from django.contrib.auth.forms import AuthenticationForm
-from authentication.models import Profile
-from django.contrib.auth.forms import PasswordChangeForm
-
 class RegistrationForm(UserCreationForm):
     email = forms.EmailField(required=True)
     phone_number = forms.CharField(max_length=15, required=True)
