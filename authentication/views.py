@@ -45,8 +45,6 @@ def register(request):
             
             send_mail(subject, message, from_email, recipient_list, fail_silently=False)
             
-            send_mail(subject, message, from_email, recipient_list, fail_silently=False)
-            
             return redirect('authentication:verify_otp')
             
     else:
