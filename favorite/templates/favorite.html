@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
-{% load static %}
 
+{% load static %}
 {% block content %}
 {% include 'navbar.html' %}
 
@@ -9,32 +9,49 @@
         <h2 class="text-xl font-bold text-gray-900">My Favorites</h2>
 
         <div class="mt-8 grid grid-cols-1 gap-y-12 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4 xl:gap-x-8">
-            {% for favorite in favorites %}
-            <div id="favorite-item-{{ favorite.product.id }}" class="product-card group relative bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden transition-all duration-300 hover:shadow-lg">
-                <div class="relative">
-                    <div class="relative h-72 w-full overflow-hidden">
-                        <img src="{{ favorite.product.product_image }}" alt="{{ favorite.product.product_name }}" class="h-full w-full object-cover object-center">
+            {% for favorite in favorites  %}
+                <div class="product-card">
+                    <div class="relative">
                         <button class="like-btn absolute top-3 right-3 z-10 w-10 h-10 bg-white/70 rounded-full flex items-center justify-center hover:bg-white transition-all duration-300" 
                             data-product-id="{{ favorite.product.id }}" onclick="showConfirmModal(this)">
                             <span class="text-xl">💖</span>
                         </button>
-                    </div>
-                    <div class="p-4">
-                        <h3 class="text-sm font-medium text-gray-900">{{ favorite.product.product_name }}</h3>
-                        <p class="mt-1 text-sm text-gray-500">{{ favorite.product.description }}</p>
-                        <div class="mt-2 flex justify-between items-center">
-                            <p class="text-lg font-semibold text-gray-900">Rp{{ favorite.product.price }}</p>
-                            <button onclick="addToCart('{{ favorite.product.id }}', '{{ favorite.product.product_name }}', '{{ favorite.product.product_image }}', '{{ favorite.product.price }}')" 
-                                class="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm hover:bg-indigo-700 transition-colors duration-300">
-                                Add to Bag
-                            </button>
 
+                        <div class="relative h-72 w-full overflow-hidden rounded-lg">
+                            <img src="{{ favorite.product.product_image }}" alt="{{ favorite..product_name }}" class="h-full w-full object-cover object-center">
                         </div>
+                        <div class="relative mt-4">
+                            <h3 class="text-sm font-medium text-gray-900">{{ favorite.product.product_name }}</h3>
+                            <p class="mt-1 text-sm text-gray-500">{{ favorite.product.description }}</p>
+                        </div>
+                        <div class="absolute inset-x-0 top-0 flex h-72 items-end justify-end overflow-hidden rounded-lg p-4">
+                            <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black opacity-50"></div>
+                            <p class="relative text-lg font-semibold text-white">Rp{{ favorite.product.price }}</p>
+                        </div>
+        
+                    </div>
+                    <div class="mt-6">
+                        {% if favorite.product.stock > 0 %}
+                            {% if user.profile.role == 'user' or not user.is_authenticated %}
+                                <button 
+                                onclick="addToCart('{{ favorite.product.id }}', '{{ favorite.product.product_name }}', '{{ favorite.product.product_image }}', '{{ favorite.product.price }}')" 
+                                data-stock="{{ favorite.product.stock }}"
+                                id="addToBagButton{{ favorite.product.id }}"
+                                class="relative flex items-center justify-center rounded-md border border-transparent bg-gray-100 px-8 py-2 text-sm font-medium text-gray-900 hover:bg-gray-200">
+                                Add to bag
+                                </button>
+                            {% endif %}
+                        {% else %}
+                            <button id="outOfStockButton{{ favorite.product.id }}" 
+                                disabled 
+                                class="relative flex items-center justify-center rounded-md border border-transparent bg-gray-300 px-8 py-2 text-sm font-medium text-gray-600 cursor-not-allowed hidden">
+                                Out of Stock
+                            </button>
+                        {% endif %}
                     </div>
                 </div>
-            </div>            
             {% empty %}
-                <p class="col-span-full text-center text-gray-500">No favorite products yet.</p>
+            <p>No favorite products yet.</p>
             {% endfor %}
         </div>
     </div>
@@ -132,14 +149,14 @@
 
     let selectedProduct;
     function showConfirmModal(button) {
-        selectedProduct = button.getAttribute("data-product-id");
-        document.getElementById("confirmModal").classList.remove("hidden");
+    selectedProduct = button.getAttribute("data-product-id");
+    document.getElementById("confirmModal").classList.remove("hidden");
     }
-    
+
     function closeConfirmModal() {
         document.getElementById("confirmModal").classList.add("hidden");
     }
-    
+
     function confirmRemove() {
         fetch(`/favorite/toggle/${selectedProduct}/`, {  
             method: 'POST',
@@ -148,14 +165,26 @@
                 'Content-Type': 'application/json',
             },
         })
-        .then(response => response.json())
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
         .then(data => {
             if (data.status === "removed") {
-                document.getElementById(`favorite-item-${selectedProduct}`).remove();
+                // Remove the entire product card
+                const productCard = document.querySelector(`.product-card button[data-product-id="${selectedProduct}"]`).closest('.product-card');
+                if (productCard) {
+                    productCard.remove();
+                }
                 closeConfirmModal();
             }
         })
-        .catch(error => console.error("Error removing favorite:", error));
+        .catch(error => {
+            console.error("Error removing favorite:", error);
+            alert("Failed to remove favorite. Please try again.");
+        });
     }
     function addToCart(productId, productName, productImage, productPrice) {
     fetch(`/cart/add/${productId}/`, {

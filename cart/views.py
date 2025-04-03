@@ -22,29 +22,36 @@ def show_cart(request):
     
     return render(request, 'cart.html', {'cart': cart_data, 'total_price': total_price})
 
-
 @login_required(login_url='authentication:login')
 def add_to_cart(request, product_id):
     product = get_object_or_404(Product, id=product_id)
     quantity_to_add = int(request.POST.get('quantity', 1))
 
-    # Cek apakah item sudah ada di cart user
+    # Check if item already in cart for this user
     cart_item, created = CartItem.objects.get_or_create(
         user=request.user, 
         product=product,
-        defaults={'quantity': quantity_to_add}  # Jika belum ada, buat dengan quantity baru
+        defaults={'quantity': quantity_to_add}
     )
 
-    if not created:  # Jika item sudah ada, update jumlahnya
+    if not created:  # If item already exists in cart
         total_quantity = cart_item.quantity + quantity_to_add
 
+        # Check stock availability
         if total_quantity > product.stock:
-            return JsonResponse({'status': 'out_of_stock', 'message': 'Stok tidak cukup untuk produk ini'})
+            return JsonResponse({
+                'status': 'out_of_stock', 
+                'message': f'Only {product.stock} items available in stock'
+            }, status=400)
 
         cart_item.quantity = total_quantity
         cart_item.save()
 
-    return JsonResponse({'status': 'success', 'message': 'Produk ditambahkan ke keranjang!'})
+    return JsonResponse({
+        'status': 'success', 
+        'message': 'Product added to cart', 
+        'cart_count': CartItem.objects.filter(user=request.user).count()
+    })
 
 @login_required(login_url='authentication:login')
 def delete_product(request, product_id):
@@ -57,7 +64,14 @@ def delete_product(request, product_id):
         else:
             cart_item.delete()
         
-        return JsonResponse({'status': 'success', 'message': 'Item quantity reduced'})
+        return JsonResponse({
+            'status': 'success', 
+            'message': 'Item quantity reduced',
+            'cart_count': CartItem.objects.filter(user=request.user).count()
+        })
     
     except CartItem.DoesNotExist:
-        return JsonResponse({'status': 'error', 'message': 'Item not found'}, status=404)
+        return JsonResponse({
+            'status': 'error', 
+            'message': 'Item not found'
+        }, status=404)
