@@ -12,18 +12,12 @@ from authentication.forms import ProfileUpdateForm
 from authentication.models import Profile, OTP
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
-<<<<<<< HEAD
-from cart.models import CartItem  
-from products.models import Product
-
-=======
 from django.utils.crypto import get_random_string
 from django.contrib.auth import authenticate
 from django.core.mail import send_mail
 from django.contrib.auth.models import User
 from authentication.forms import BankCardForm
 from authentication.models import BankCard
->>>>>>> e64f25868bfcfbce1f20696c45c498692b59ccac
 
 def register(request):
     if request.method == 'POST':
@@ -58,44 +52,6 @@ def register(request):
     return render(request, 'register.html', {'form': form})
 
 def login_user(request):
-<<<<<<< HEAD
-    if request.method == 'POST':
-        form = CustomLoginForm(data=request.POST)
-
-        if form.is_valid():
-            user = form.get_user()
-            login(request, user)
-
-            # Migrate session cart to database
-            session_cart = request.session.get('cart', {})
-            for product_id, item in session_cart.items():
-                try:
-                    product = Product.objects.get(id=product_id)
-                    cart_item, created = CartItem.objects.get_or_create(
-                        user=user, product=product,
-                        defaults={'quantity': item['quantity']}
-                    )
-                    if not created:
-                        cart_item.quantity += item['quantity']
-                        cart_item.save()
-                except Product.DoesNotExist:
-                    continue
-
-            # Bersihkan session cart setelah migrasi
-            request.session['cart'] = {}
-            request.session.modified = True
-
-            # Redirect sesuai role user
-            if user.profile.role == "user":
-                return redirect('main:show_mainpage')
-            elif user.profile.role == "seller":
-                return redirect('products:product_list')
-
-    else:
-        form = CustomLoginForm()
-
-    context = {'form': form}
-=======
     # Print debug info
     print(f"Session login_attempts: {request.session.get('login_attempts', 0)}")
     
@@ -165,7 +121,6 @@ def login_user(request):
         'captcha_image': captcha_image,
         'error_message': error_message
     }
->>>>>>> e64f25868bfcfbce1f20696c45c498692b59ccac
     return render(request, 'login.html', context)
 
 @login_required(login_url='authentication:login')

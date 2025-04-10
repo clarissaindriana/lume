@@ -68,6 +68,13 @@
                         </svg>
                     </button>
                 </form>
+                <div id="warning-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+                    <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-sm text-center">
+                      <h2 class="text-xl font-bold text-red-600 mb-4">Link Tidak Aman</h2>
+                      <p class="text-gray-700 mb-4">Maaf, jenis link yang kamu kirim belum didukung oleh Lume.</p>
+                      <button id="modal-close" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-full">Tutup</button>
+                    </div>
+                  </div>                  
             </div>
         </div>
     </div>
@@ -77,6 +84,13 @@
     document.getElementById('message-form').addEventListener('submit', function(event) {
         event.preventDefault();
         const formData = new FormData(this);
+        const content = formData.get('content');
+
+        // Validasi URL tidak aman
+        if (content.includes("http://")) {
+            document.getElementById("warning-modal").classList.remove("hidden");
+            return;
+        }
 
         fetch("{% url 'message:send_message' chat.id %}", {
             method: "POST",
@@ -119,14 +133,8 @@
                     </div>
                 `;
                 messageList.insertAdjacentHTML('beforeend', newMessageHTML);
-                
-                // Hide empty message and show message list
                 emptyMessage.classList.add('hidden');
-                
-                // Scroll to the bottom of the message list
                 messageList.scrollTop = messageList.scrollHeight;
-
-                // Clear the form input
                 this.reset();
             } else {
                 console.error('Error:', data.errors);
@@ -134,5 +142,10 @@
         })
         .catch(error => console.error('Error:', error));
     });
+
+    document.getElementById('modal-close').addEventListener('click', function() {
+        document.getElementById('warning-modal').classList.add('hidden');
+    });
+
 </script>
 {% endblock content %}

@@ -3,6 +3,11 @@ from message.models import Chat, Message
 from django import forms
 from authentication.models import Profile
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+import re
+import bleach
+
+HTTPS_URL_REGEX = re.compile(r'https://[^\s]+')
 
 class ChatForm(ModelForm):
     class Meta:
@@ -39,10 +44,27 @@ class ChatForm(ModelForm):
 
 class MessageForm(forms.ModelForm):
     content = forms.CharField(widget=forms.Textarea(attrs={
-            'placeholder': 'Type your message...',
-            'class': 'block mx-4 p-2 w-full h-10 text-sm text-gray-900 bg-white rounded-lg border border-gray-300 focus:ring-[#AB886D] focus:border-[#AB886D] dark:bg-gray-800 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-[#AB886D] dark:focus:border-[#AB886D]'
-        }))
+        'placeholder': 'Type your message...',
+        'class': 'block mx-4 p-2 w-full h-10 text-sm text-gray-900 bg-white rounded-lg border border-gray-300 focus:ring-[#AB886D] focus:border-[#AB886D] dark:bg-gray-800 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-[#AB886D] dark:focus:border-[#AB886D]'
+    }))
 
     class Meta:
         model = Message
         fields = ['content']
+
+    def clean_content(self):
+        content = self.cleaned_data['content']
+
+        # 1. Cek apakah ada link http:// atau protokol berbahaya
+        if 'http://' in content or 'javascript:' in content:
+            raise ValidationError("Only secure (https) links are allowed.")
+
+        # 2. (Opsional) validasi semua URL agar hanya https:// yang valid
+        urls = re.findall(r'https?://[^\s]+', content)
+        for url in urls:
+            if not url.startswith("https://"):
+                raise ValidationError("Only secure (https) links are allowed.")
+
+        # 3. Sanitasi konten dari tag HTML berbahaya
+        cleaned = bleach.clean(content, tags=[], attributes={}, strip=True)
+        return cleaned
