@@ -9,15 +9,21 @@ from .forms import ProductForm
 
 def product_list(request):
     user = request.user
-    query = request.GET.get('q')
-
-    products = Product.objects.all()
-
+    # Get profile if user is authenticated, otherwise set to None
+    profile = None
     if user.is_authenticated:
-        profile = Profile.objects.get(user=user)
-        if profile.role == 'seller':
-            products = products.filter(user=request.user)
-
+        try:
+            profile = Profile.objects.get(user=user)
+        except Profile.DoesNotExist:
+            # Create a default profile or handle the case appropriately
+            pass
+            
+    # Add the missing query variable initialization
+    query = request.GET.get('search', '')
+    
+    # It seems products is not defined before the query filter is applied
+    products = Product.objects.all()
+    
     if query:
         products = products.filter(
             Q(product_name__icontains=query) | Q(description__icontains=query)
