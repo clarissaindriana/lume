@@ -55,16 +55,13 @@ class MessageForm(forms.ModelForm):
     def clean_content(self):
         content = self.cleaned_data['content']
 
-        # 1. Cek apakah ada link http:// atau protokol berbahaya
         if 'http://' in content or 'javascript:' in content:
             raise ValidationError("Only secure (https) links are allowed.")
 
-        # 2. (Opsional) validasi semua URL agar hanya https:// yang valid
         urls = re.findall(r'https?://[^\s]+', content)
         for url in urls:
             if not url.startswith("https://"):
                 raise ValidationError("Only secure (https) links are allowed.")
 
-        # 3. Sanitasi konten dari tag HTML berbahaya
         cleaned = bleach.clean(content, tags=[], attributes={}, strip=True)
         return cleaned

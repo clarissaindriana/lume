@@ -25,7 +25,14 @@ def show_cart(request):
 @login_required(login_url='authentication:login')
 def add_to_cart(request, product_id):
     product = get_object_or_404(Product, id=product_id)
-    quantity_to_add = int(request.POST.get('quantity', 1))
+    
+    # Handle both form data and JSON requests
+    if request.content_type == 'application/json':
+        import json
+        data = json.loads(request.body)
+        quantity_to_add = int(data.get('quantity', 1))
+    else:
+        quantity_to_add = int(request.POST.get('quantity', 1))
 
     # Check if item already in cart for this user
     cart_item, created = CartItem.objects.get_or_create(
@@ -52,6 +59,7 @@ def add_to_cart(request, product_id):
         'message': 'Product added to cart', 
         'cart_count': CartItem.objects.filter(user=request.user).count()
     })
+
 
 @login_required(login_url='authentication:login')
 def delete_product(request, product_id):

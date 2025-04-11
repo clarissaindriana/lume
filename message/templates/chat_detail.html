@@ -86,7 +86,6 @@
         const formData = new FormData(this);
         const content = formData.get('content');
 
-        // Validasi URL tidak aman
         if (content.includes("http://")) {
             document.getElementById("warning-modal").classList.remove("hidden");
             return;

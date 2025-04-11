@@ -9,7 +9,6 @@ from .forms import ProductForm
 
 def product_list(request):
     user = request.user
-    # Get profile if user is authenticated, otherwise set to None
     profile = None
     if user.is_authenticated:
         try:
@@ -17,9 +16,9 @@ def product_list(request):
         except Profile.DoesNotExist:
             # Create a default profile or handle the case appropriately
             pass
-            
+    
     # Add the missing query variable initialization
-    query = request.GET.get('search', '')
+    query = request.GET.get('q', '')  
     
     # It seems products is not defined before the query filter is applied
     products = Product.objects.all()
@@ -28,8 +27,18 @@ def product_list(request):
         products = products.filter(
             Q(product_name__icontains=query) | Q(description__icontains=query)
         )
+    
+    # Get favorited products for the current user
+    favorited_products = []
+    if user.is_authenticated:
+        # Import inside the function to avoid circular import
+        from favorite.models import Favorite
+        favorited_products = Favorite.objects.filter(user=user).values_list('product_id', flat=True)
 
-    return render(request, 'product_list.html', {'products': products})
+    return render(request, 'product_list.html', {
+        'products': products,
+        'favorited_products': favorited_products
+    })
 
 def product_detail(request, pk):
     product = get_object_or_404(Product, pk=pk)

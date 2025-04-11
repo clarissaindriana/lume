@@ -35,8 +35,13 @@
                         <button 
                             class="like-btn absolute top-3 right-3 z-10 w-10 h-10 bg-white/70 rounded-full flex items-center justify-center hover:bg-white transition-all duration-300" 
                             data-product-id="{{ product.id }}"
+                            data-is-favorite="{% if product.id in favorited_products %}true{% else %}false{% endif %}"
                         >
-                            <span class="text-xl">❤️</span>
+                            {% if product.id in favorited_products %}
+                                <span class="text-xl">💖</span>
+                            {% else %}
+                                <span class="text-xl">❤️</span>
+                            {% endif %}
                         </button>
                         {% endif %}
                         <a href="{% url 'review:show_review' product.id %}" class="block">
@@ -181,29 +186,63 @@
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
-$(document).ready(function() {
+
+function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+          const cookies = document.cookie.split(';');
+          for (let i = 0; i < cookies.length; i++) {
+              const cookie = cookies[i].trim();
+              if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                  cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                  break;
+              }
+          }
+      }
+      return cookieValue;
+  }
+
+  const csrftoken = getCookie('csrftoken');
+
+  $.ajaxSetup({
+      headers: {
+          "X-CSRFToken": csrftoken
+      }
+  });
+
+  $(document).ready(function() {
     $(".like-btn").click(function() {
         var btn = $(this);
         var productId = btn.data("product-id");
+        var isFavorite = btn.data("is-favorite");
+        
+        // Choose endpoint based on current favorite status
+        var endpoint = isFavorite ? 
+            `/favorite/remove/${productId}/` : 
+            `/favorite/add/${productId}/`;
 
         $.ajax({
-            url: `/favorite/toggle/${productId}/`,
+            url: endpoint,
             type: "POST",
-            data: {csrfmiddlewaretoken: "{{ csrf_token }}"},
+            headers: {
+                "X-CSRFToken": csrftoken
+            },
             success: function(response) {
                 if (response.status === "added") {
-                    btn.html("💖");
-                    btn.addClass("text-red-500");
-                    // window.location.href = "{% url 'favorite:favorite_list' %}";
+                    btn.html("<span class='text-xl'>💖</span>");
+                    btn.data("is-favorite", true);
                 } else if (response.status === "removed") {
-                    btn.html("❤️");
-                    btn.removeClass("text-red-500");
-                    // window.location.href = "{% url 'favorite:favorite_list' %}";
+                    btn.html("<span class='text-xl'>❤️</span>");
+                    btn.data("is-favorite", false);
                 }
             },
             error: function(xhr, status, error) {
                 console.error("Error toggling favorite:", xhr.responseJSON);
-                alert("Failed to toggle favorite. Please try again.");
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    alert(xhr.responseJSON.message);
+                } else {
+                    alert("Failed to toggle favorite. Please try again.");
+                }
             }
         });
     });
@@ -294,7 +333,5 @@ function deleteProduct(productId) {
         }
 }
 </script>
-
-
 {% include 'footer.html' %}
 {% endblock content %}
