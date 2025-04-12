@@ -31,20 +31,38 @@
             {% for product in products %}
                 <div class="product-card">
                     <div class="relative">
+                        {% if user.profile.role == 'user' %}
                         <button 
                             class="like-btn absolute top-3 right-3 z-10 w-10 h-10 bg-white/70 rounded-full flex items-center justify-center hover:bg-white transition-all duration-300" 
                             data-product-id="{{ product.id }}"
+                            data-is-favorite="{% if product.id in favorited_products %}true{% else %}false{% endif %}"
                         >
-                            <span class="text-xl">❤️</span>
+                            {% if product.id in favorited_products %}
+                                <span class="text-xl">💖</span>
+                            {% else %}
+                                <span class="text-xl">❤️</span>
+                            {% endif %}
                         </button>
+                        {% endif %}
                         <a href="{% url 'review:show_review' product.id %}" class="block">
                             <div class="relative h-72 w-full overflow-hidden rounded-lg">
                                 <img src="{{ product.product_image }}" alt="{{ product.product_name }}" class="h-full w-full object-cover object-center">
                                 <!-- Favorite Button -->
                             </div>
                             <div class="relative mt-4">
-                                <h3 class="text-sm font-medium text-gray-900">{{ product.product_name }}</h3>
-                                <p class="mt-1 text-sm text-gray-500">{{ product.description }}</p>
+                                <div class="flex items-center space-x-3">
+                                    <div>
+                                        <h3 class="text-md font-semibold text-gray-900 tracking-tight">
+                                            {{ product.user.profile.display_name }}
+                                        </h3>
+                                        <h4 class="text-sm font-medium text-gray-600">
+                                            {{ product.product_name }}
+                                        </h4>
+                                    </div>
+                                </div>
+                                <p class="mt-2 text-sm text-gray-500 pl-13">
+                                    {{ product.description }}
+                                </p>
                             </div>
                             <div class="absolute inset-x-0 top-0 flex h-72 items-end justify-end overflow-hidden rounded-lg p-4">
                                 <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black opacity-50"></div>
@@ -72,12 +90,27 @@
                         {% endif %}
 
                         {% if user.profile.role == "seller" %}
-                        <a href="{% url 'products:update_product' product.id %}" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600">
-                            Edit
-                        </a>
-                        <button onclick="event.stopPropagation(); deleteProduct('{{ product.id }}')"  class="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-blue-600">
-                            Delete
-                        </button>
+                        <div class="flex space-x-2 mt-4">
+                            <a 
+                                href="{% url 'products:update_product' product.id %}" 
+                                class="flex-1 text-center px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors duration-300 flex items-center justify-center space-x-2"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z" />
+                                    <path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd" />
+                                </svg>
+                                Edit
+                            </a>
+                            <button 
+                                onclick="event.stopPropagation(); deleteProduct('{{ product.id }}')"  
+                                class="flex-1 text-center px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors duration-300 flex items-center justify-center space-x-2"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                </svg>
+                                Delete
+                            </button>
+                        </div>
                         {% endif %}
                     </div>
                 </div>
@@ -153,29 +186,63 @@
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
-$(document).ready(function() {
+
+function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+          const cookies = document.cookie.split(';');
+          for (let i = 0; i < cookies.length; i++) {
+              const cookie = cookies[i].trim();
+              if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                  cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                  break;
+              }
+          }
+      }
+      return cookieValue;
+  }
+
+  const csrftoken = getCookie('csrftoken');
+
+  $.ajaxSetup({
+      headers: {
+          "X-CSRFToken": csrftoken
+      }
+  });
+
+  $(document).ready(function() {
     $(".like-btn").click(function() {
         var btn = $(this);
         var productId = btn.data("product-id");
+        var isFavorite = btn.data("is-favorite");
+        
+        // Choose endpoint based on current favorite status
+        var endpoint = isFavorite ? 
+            `/favorite/remove/${productId}/` : 
+            `/favorite/add/${productId}/`;
 
         $.ajax({
-            url: `/favorite/toggle/${productId}/`,
+            url: endpoint,
             type: "POST",
-            data: {csrfmiddlewaretoken: "{{ csrf_token }}"},
+            headers: {
+                "X-CSRFToken": csrftoken
+            },
             success: function(response) {
                 if (response.status === "added") {
-                    btn.html("💖");
-                    btn.addClass("text-red-500");
-                    // window.location.href = "{% url 'favorite:favorite_list' %}";
+                    btn.html("<span class='text-xl'>💖</span>");
+                    btn.data("is-favorite", true);
                 } else if (response.status === "removed") {
-                    btn.html("❤️");
-                    btn.removeClass("text-red-500");
-                    // window.location.href = "{% url 'favorite:favorite_list' %}";
+                    btn.html("<span class='text-xl'>❤️</span>");
+                    btn.data("is-favorite", false);
                 }
             },
             error: function(xhr, status, error) {
                 console.error("Error toggling favorite:", xhr.responseJSON);
-                alert("Failed to toggle favorite. Please try again.");
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    alert(xhr.responseJSON.message);
+                } else {
+                    alert("Failed to toggle favorite. Please try again.");
+                }
             }
         });
     });
@@ -266,7 +333,5 @@ function deleteProduct(productId) {
         }
 }
 </script>
-
-
 {% include 'footer.html' %}
 {% endblock content %}

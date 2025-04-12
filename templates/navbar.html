@@ -24,7 +24,7 @@
               </a>
             </li>
             <li class="shrink-0">
-              <a href="{% url 'purchase:show_shipment' %}" title="" class="flex text-sm font-medium text-gray-900 hover:text-primary-700 dark:text-white dark:hover:text-primary-500">
+              <a href="{% url 'purchase:order_history' %}" title="" class="flex text-sm font-medium text-gray-900 hover:text-primary-700 dark:text-white dark:hover:text-primary-500">
                 Order History
               </a>
             </li>
@@ -49,8 +49,8 @@
               </a>
             </li>
             <li class="shrink-0">
-              <a href="{% url 'purchase:show_shipment' %}" title="" class="flex text-sm font-medium text-gray-900 hover:text-primary-700 dark:text-white dark:hover:text-primary-500">
-                Payment Management
+              <a href="{% url 'purchase:seller_order_management' %}" title="" class="flex text-sm font-medium text-gray-900 hover:text-primary-700 dark:text-white dark:hover:text-primary-500">
+                Order Management
               </a>
             </li>
             <li class="shrink-0">
@@ -97,6 +97,7 @@
           {% if user.is_authenticated %}
             <ul class="p-2 text-start text-sm font-medium text-gray-900 dark:text-white">
               <li><a href="{% url 'authentication:show_account' %}" title="" class="inline-flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-600"> My Account </a></li>
+              <li><a href="{% url 'authentication:manage_bank_card' %}" title="" class="inline-flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-600"> Bank Account </a></li>
             </ul>
             
             <div class="p-2 text-sm font-medium text-gray-900 dark:text-white">

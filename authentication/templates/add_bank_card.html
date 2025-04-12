@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+{% include 'navbar.html' %}
+
+<div class="min-h-screen bg-gray-50 flex items-center justify-center">
+  <div class="max-w-md w-full space-y-8 p-10 bg-white rounded-xl shadow-lg">
+    <div class="text-center">
+      <img class="mx-auto h-20 w-auto" src="{% static 'images/credit-card-icon.png' %}" alt="Add Card Icon">
+      <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
+        Add Bank Card
+      </h2>
+      <p class="mt-2 text-sm text-gray-600">
+        Enter your bank card details securely
+      </p>
+    </div>
+    
+    <form class="space-y-6" method="POST">
+      {% csrf_token %}
+      
+      {% for field in form %}
+      <div>
+        <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700">
+          {{ field.label }}
+          {% if field.field.required %}
+            <span class="text-red-500">*</span>
+          {% endif %}
+        </label>
+        <div class="mt-1">
+          {{ field }}
+        </div>
+        {% if field.errors %}
+          <p class="mt-2 text-sm text-red-600">
+            {% for error in field.errors %}
+              {{ error }}
+            {% endfor %}
+          </p>
+        {% endif %}
+      </div>
+      {% endfor %}
+
+      <div>
+        <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-lg font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+          Add Bank Card
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% include 'footer.html' %}
+{% endblock content %}

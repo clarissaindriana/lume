@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<title>Verify OTP</title>
+
+<div class="min-h-screen bg-gray-50">
+  <div class="flex min-h-full flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div class="sm:mx-auto sm:w-full sm:max-w-md">
+      <img class="mx-auto h-10 w-auto" src="{% static 'images/cosmetics.png' %}" alt="Your Company">
+      <h2 class="mt-6 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900">Verify OTP</h2>
+      <p class="mt-2 text-center text-sm text-gray-600">
+        We have sent OTP verification to your email
+      </p>
+      <p class="text-center text-xs text-gray-600">
+        This OTP is valid for <span id="countdown">5:00</span> minutes.
+      </p>
+    </div>
+
+    <div class="mt-10 sm:mx-auto sm:w-full sm:max-w-[480px]">
+      <div class="bg-white px-6 py-12 shadow sm:rounded-lg sm:px-12">
+        <form class="space-y-6" method="POST">
+          {% csrf_token %}
+          
+          <div>
+            <label for="otp_code" class="block text-sm font-medium leading-6 text-gray-900">OTP Verification</label>
+            <div class="mt-2">
+              <input id="otp_code" name="otp_code" type="text" required class="block w-full rounded-md border-0 px-4 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+            </div>
+          </div>
+          <div>
+            <button type="submit" class="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Verify</button>
+          </div>
+        </form>
+        
+        <div class="mt-6">
+          <p class="text-center text-sm text-gray-500">
+            Didn't receive OTP verification?
+            <a href="{% url 'authentication:resend_otp' %}" class="font-semibold text-indigo-600 hover:text-indigo-500">Resend OTP</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Timer untuk menunjukkan sisa waktu valid OTP
+let timeLeft = 300; // 5 menit dalam detik
+const countdownElement = document.getElementById('countdown');
+
+function updateCountdown() {
+  const minutes = Math.floor(timeLeft / 60);
+  let seconds = timeLeft % 60;
+  
+  // Format detik agar selalu 2 digit
+  seconds = seconds < 10 ? '0' + seconds : seconds;
+  
+  countdownElement.textContent = `${minutes}:${seconds}`;
+  
+  if (timeLeft > 0) {
+    timeLeft--;
+  } else {
+    clearInterval(timerInterval);
+    countdownElement.textContent = "0:00";
+  }
+}
+
+// Update countdown setiap 1 detik
+const timerInterval = setInterval(updateCountdown, 1000);
+
+// Jalankan pertama kali untuk menghindari delay 1 detik
+updateCountdown();
+</script>
+
+{% endblock content %}

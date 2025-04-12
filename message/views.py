@@ -68,6 +68,13 @@ def send_message(request, chat_id):
 
 @login_required(login_url='authentication:login')
 def delete_message(request, message_id):
-    message = Message.objects.get(pk=message_id)
-    message.delete()
-    return redirect('message:send_message', message.chat.id)
+    message = get_object_or_404(Message, pk=message_id)
+    
+    # Check if the current user is the message sender or an admin
+    if request.user == message.sender or request.user.is_staff:
+        message.delete()
+        return redirect('message:send_message', chat_id=message.chat.id)
+    else:
+        # Return a forbidden response for unauthorized users
+        from django.http import HttpResponseForbidden
+        return HttpResponseForbidden("You don't have permission to delete this message")

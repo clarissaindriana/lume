@@ -18,11 +18,16 @@
                         </button>
 
                         <div class="relative h-72 w-full overflow-hidden rounded-lg">
-                            <img src="{{ favorite.product.product_image }}" alt="{{ favorite..product_name }}" class="h-full w-full object-cover object-center">
+                            {% if "file://" in favorite.product.product_image or "127.0.0.1" in favorite.product.product_image or "localhost" in favorite.product.product_image or "169.254.169.254" in favorite.product.product_image or "10." in favorite.product.product_image %}
+                                <img src="/static/images/placeholder.jpg" alt="{{ favorite.product.product_name }}" class="h-full w-full object-cover object-center">
+                            {% else %}
+                                <img src="{{ favorite.product.product_image }}" alt="{{ favorite.product.product_name }}" class="h-full w-full object-cover object-center">
+                            {% endif %}
                         </div>
+                        
                         <div class="relative mt-4">
                             <h3 class="text-sm font-medium text-gray-900">{{ favorite.product.product_name }}</h3>
-                            <p class="mt-1 text-sm text-gray-500">{{ favorite.product.description }}</p>
+                            <p class="mt-1 text-sm text-gray-500">{{ favorite.product.description|escape }}</p>
                         </div>
                         <div class="absolute inset-x-0 top-0 flex h-72 items-end justify-end overflow-hidden rounded-lg p-4">
                             <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black opacity-50"></div>
@@ -58,7 +63,7 @@
 </div>
 
 <!-- Confirmation Modal -->
-<div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4">
+<div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 text-center">
         <h3 class="text-xl font-bold text-gray-800 mb-4">Remove from Favorites?</h3>
         <p class="text-gray-600 mb-4">Are you sure you want to remove this item from your favorites?</p>
@@ -158,7 +163,7 @@
     }
 
     function confirmRemove() {
-        fetch(`/favorite/toggle/${selectedProduct}/`, {  
+        fetch(`/favorite/remove/${selectedProduct}/`, {  
             method: 'POST',
             headers: { 
                 'X-CSRFToken': '{{ csrf_token }}',
@@ -173,7 +178,6 @@
         })
         .then(data => {
             if (data.status === "removed") {
-                // Remove the entire product card
                 const productCard = document.querySelector(`.product-card button[data-product-id="${selectedProduct}"]`).closest('.product-card');
                 if (productCard) {
                     productCard.remove();
@@ -186,6 +190,7 @@
             alert("Failed to remove favorite. Please try again.");
         });
     }
+
     function addToCart(productId, productName, productImage, productPrice) {
     fetch(`/cart/add/${productId}/`, {
         method: 'POST',

@@ -2,32 +2,54 @@ import random
 import io
 import base64
 from PIL import Image, ImageDraw, ImageFont
+from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth import logout, login
 from authentication.forms import RegistrationForm, CustomLoginForm
 from django.contrib.auth.decorators import login_required
 from authentication.forms import ProfileUpdateForm
-from authentication.models import Profile
+from authentication.models import Profile, OTP
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
-from cart.models import CartItem  
-from products.models import Product
 from django.utils.crypto import get_random_string
 from django.contrib.auth import authenticate
-
+from django.core.mail import send_mail
+from django.contrib.auth.models import User
+from authentication.forms import BankCardForm
+from authentication.models import BankCard
 
 def register(request):
     if request.method == 'POST':
         form = RegistrationForm(request.POST)
         if form.is_valid():
-            user = form.save() #register
-            login(request, user)
-            return redirect('authentication:login')  
+            request.session['registration_data'] = {
+                'username': form.cleaned_data['username'],
+                'email': form.cleaned_data['email'],
+                'password': form.cleaned_data['password1'],
+                'phone_number': form.cleaned_data['phone_number'],
+                'role': form.cleaned_data['role'],
+                'display_name': form.cleaned_data['display_name']
+            }
+            
+            # Generate OTP
+            otp_code = str(random.randint(100000, 999999))
+            request.session['otp_code'] = otp_code
+            request.session['otp_attempts'] = 0
+            
+            # Kirim email OTP
+            subject = 'Verify your email'
+            message = f'Your OTP code is: {otp_code}\nThis code is valid for 5 minutes.'
+            from_email = 'lume.marketplacepkpl@gmail.com'
+            recipient_list = [form.cleaned_data['email']]
+            
+            send_mail(subject, message, from_email, recipient_list, fail_silently=False)
+            
+            return redirect('authentication:verify_otp')
+            
     else:
         form = RegistrationForm()
     return render(request, 'register.html', {'form': form})
-
 
 def login_user(request):
     # Print debug info
@@ -101,8 +123,6 @@ def login_user(request):
     }
     return render(request, 'login.html', context)
 
-
-
 @login_required(login_url='authentication:login')
 def logout_user(request):
     logout(request)
@@ -152,7 +172,6 @@ def change_password(request):
     return render(request, 'change_password.html', {
         'form': form
     })
-
 
 def generate_captcha(request):
     """Generate a captcha image and return base64 encoded string"""
@@ -208,6 +227,154 @@ def generate_captcha(request):
     
     return f"data:image/png;base64,{img_str}"
 
+def verify_otp(request):
+    if 'registration_data' not in request.session:
+        return redirect('authentication:register')
+    
+    if request.method == 'POST':
+        otp_code = request.POST.get('otp_code')
+        stored_otp = request.session.get('otp_code')
+        
+        if otp_code == stored_otp:
+            # OTP valid, buat user baru
+            reg_data = request.session['registration_data']
+            
+            # Buat user
+            user = User.objects.create_user(
+                username=reg_data['username'],
+                email=reg_data['email'],
+                password=reg_data['password'],
+                is_active=True
+            )
+            
+            # Buat profile
+            Profile.objects.create(
+                user=user,
+                phone_number=reg_data['phone_number'],
+                role=reg_data['role'],
+                display_name=reg_data['display_name']
+            )
+            
+            # Bersihkan session
+            del request.session['registration_data']
+            del request.session['otp_code']
+            del request.session['otp_attempts']
+            
+            # Login user
+            login(request, user)
+            
+            messages.success(request, 'Registration successful!')
+            return redirect('authentication:login')
+        else:
+            # OTP tidak valid
+            otp_attempts = request.session.get('otp_attempts', 0) + 1
+            request.session['otp_attempts'] = otp_attempts
+            
+            if otp_attempts >= 3:
+                # Bersihkan session setelah 3x gagal
+                del request.session['registration_data']
+                del request.session['otp_code']
+                del request.session['otp_attempts']
+                messages.error(request, 'Maximum OTP attempts reached. Please register again.')
+                return redirect('authentication:register')
+            
+            messages.error(request, f'Invalid OTP code. {3 - otp_attempts} attempts remaining.')
+    
+    return render(request, 'verify_otp.html')
+
+def resend_otp(request):
+    if 'registration_data' not in request.session:
+        return redirect('authentication:register')
+    
+    # Generate OTP baru
+    otp_code = str(random.randint(100000, 999999))
+    request.session['otp_code'] = otp_code
+    request.session['otp_attempts'] = 0
+    
+    # Kirim email OTP
+    subject = 'Verify your Email - New OTP'
+    message = f'Your OTP code is: {otp_code}\nThis code is valid for 5 minutes.'
+    from_email = 'lume.marketplacepkpl@gmail.com'
+    recipient_list = [request.session['registration_data']['email']]
+    
+    send_mail(subject, message, from_email, recipient_list, fail_silently=False)
+    
+    messages.success(request, 'New OTP code has been sent to your email')
+    return redirect('authentication:verify_otp')
 
 
+@login_required(login_url='authentication:login')
+def manage_bank_card(request):
+    try:
+        bank_card = request.user.bank_card
+        return render(request, 'bank_card_details.html', {
+            'bank_card': bank_card,
+            'masked_card_number': bank_card.mask_card_number()
+        })
+    except BankCard.DoesNotExist:
+        return render(request, 'no_bank_card.html')
 
+@login_required(login_url='authentication:login')
+def add_bank_card(request):
+    if request.method == 'POST':
+        form = BankCardForm(request.POST)
+        if form.is_valid():
+            bank_card = form.save(commit=False)
+            bank_card.user = request.user
+            bank_card.save()
+            
+            messages.success(request, 'Bank card details saved successfully!')
+            return redirect('authentication:manage_bank_card')
+    else:
+        form = BankCardForm()
+
+    return render(request, 'add_bank_card.html', {'form': form})
+
+@login_required(login_url='authentication:login')
+def update_bank_card(request):
+    try:
+        bank_card = request.user.bank_card
+    except BankCard.DoesNotExist:
+        messages.error(request, 'No bank card found to update.')
+        return redirect('authentication:add_bank_card')
+
+    if request.method == 'POST':
+        form = BankCardForm(request.POST, instance=bank_card)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Bank card details updated successfully!')
+            return redirect('authentication:manage_bank_card')
+    else:
+        form = BankCardForm(instance=bank_card)
+
+    return render(request, 'update_bank_card.html', {
+        'form': form,
+        'masked_card_number': bank_card.mask_card_number()
+    })
+
+@login_required(login_url='authentication:login')
+def remove_bank_card(request):
+    try:
+        bank_card = request.user.bank_card
+        bank_card.delete()
+        messages.success(request, 'Bank card removed successfully!')
+    except BankCard.DoesNotExist:
+        messages.error(request, 'No bank card found to remove.')
+    
+    return redirect('authentication:add_bank_card')
+
+@login_required(login_url='authentication:login')
+def check_bank_card(request):
+    try:
+        bank_card = request.user.bank_card
+        return JsonResponse({
+            'has_bank_card': True,
+            'bank_card': {
+                'card_holder_name': bank_card.card_holder_name,
+                'card_number': bank_card.card_number,
+                'bank': bank_card.get_bank_display(),
+                'expiry_date': bank_card.expiry_date.strftime('%m/%Y')
+            }
+        })
+    except BankCard.DoesNotExist:
+        return JsonResponse({'has_bank_card': False})
