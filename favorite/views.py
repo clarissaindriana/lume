@@ -78,4 +78,3 @@ def favorite_list(request):
         safe_favorites.append(fav)
     
     return render(request, "favorite.html", {"favorites": safe_favorites})
-
