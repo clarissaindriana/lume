@@ -190,7 +190,6 @@
             alert("Failed to remove favorite. Please try again.");
         });
     }
-
     function addToCart(productId, productName, productImage, productPrice) {
     fetch(`/cart/add/${productId}/`, {
         method: 'POST',

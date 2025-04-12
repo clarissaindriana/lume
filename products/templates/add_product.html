@@ -14,7 +14,7 @@
 
     <div class="mt-10 sm:mx-auto sm:w-full sm:max-w-[480px]">
       <div class="bg-white px-6 py-12 shadow sm:rounded-lg sm:px-12">
-        <form class="space-y-6" method="POST">
+        <form class="space-y-6" method="POST" id="productForm">
           {% csrf_token %}
           
           <div>
@@ -68,6 +68,27 @@
     </div>
   </div>
 </div>
+
+<script>
+  document.getElementById('productForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      fetch(this.action, {
+          method: 'POST',
+          body: new FormData(this),
+          headers: {
+              'X-Requested-With': 'XMLHttpRequest',
+          }
+      })
+      .then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              window.location.href = data.redirect_url;
+          } else {
+              console.error(data.errors);
+          }
+      });
+  });
+  </script>
 
 {% include 'footer.html' %}
 {% endblock content %}

@@ -60,7 +60,6 @@ def add_to_cart(request, product_id):
         'cart_count': CartItem.objects.filter(user=request.user).count()
     })
 
-
 @login_required(login_url='authentication:login')
 def delete_product(request, product_id):
     try:
