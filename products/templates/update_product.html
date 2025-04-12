@@ -14,7 +14,7 @@
 
     <div class="mt-10 sm:mx-auto sm:w-full sm:max-w-[480px]">
       <div class="bg-white px-6 py-12 shadow sm:rounded-lg sm:px-12">
-        <form class="space-y-6" method="POST">
+        <form class="space-y-6" method="POST" id="updateProductForm">
           {% csrf_token %}
           
           <div>
@@ -69,6 +69,49 @@
   </div>
 </div>
 
+<script>
+  document.getElementById('updateProductForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const submitButton = this.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      submitButton.innerHTML = 'Updating...';
+      
+      fetch(this.action, {
+          method: 'POST',
+          body: new FormData(this),
+          headers: {
+              'X-Requested-With': 'XMLHttpRequest',
+              'X-CSRFToken': this.querySelector('[name=csrfmiddlewaretoken]').value
+          }
+      })
+      .then(response => {
+          if (!response.ok) {
+              throw new Error('Network response was not ok');
+          }
+          return response.json();
+      })
+      .then(data => {
+          if (data.success) {
+              window.location.href = data.redirect_url;
+          } else {
+              if (data.errors) {
+                  alert('Error: ' + JSON.stringify(data.errors));
+              } else {
+                  alert('Update failed. Please try again.');
+              }
+          }
+      })
+      .catch(error => {
+          console.error('Error:', error);
+          alert('An error occurred. Please try again.');
+      })
+      .finally(() => {
+          submitButton.disabled = false;
+          submitButton.innerHTML = 'Update Product';
+      });
+  });
+  </script>
 
 {% include 'footer.html' %}
 {% endblock content %}
