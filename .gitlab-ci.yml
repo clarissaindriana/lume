@@ -6,6 +6,7 @@ include:
 stages:
   - build
   - deploy
+  - debug
 
 # Global default settings
 default:
