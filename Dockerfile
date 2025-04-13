@@ -1,14 +1,26 @@
-FROM python:3.9-alpine
-
-ENV PYTHONUNBUFFERED 1
-
-RUN apk update && apk add postgresql-dev gcc python3-dev musl-dev
+# === Stage 1: Build ===
+FROM python:3.9-slim as builder
 
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install -r requirements.txt
 
+# Install dependencies terpisah untuk caching
+COPY requirements.txt .
+RUN pip install --user --no-warn-script-location -r requirements.txt
+
+# === Stage 2: Runtime ===
+FROM python:3.9-slim
+
+WORKDIR /app
+
+COPY --from=builder /root/.local /root/.local
 COPY . .
 
-EXPOSE 8000
-CMD ["gunicorn", "lume.wsgi:application", "--bind", "0.0.0.0:8000"]
+RUN chmod +x ./entrypoint.sh
+
+EXPOSE $PORT
+
+ENV PATH=/root/.local/bin:$PATH \
+    PYTHONUNBUFFERED=1
+
+# Gunakan Gunicorn untuk produksi
+CMD ["gunicorn", "your_project.wsgi:application", "--bind", "0.0.0.0:$PORT"]
