@@ -14,7 +14,7 @@
                     <ul role="list" class="divide-y divide-gray-200 text-sm font-medium text-gray-900">
                         {% for item in cart_items %}
                         <li class="flex items-center space-x-4 py-6">
-                            <img src="{{ item.product.product_image.url }}" 
+                            <img src="{{ item.product.product_image }}" 
                                  alt="{{ item.product.product_name }}" 
                                  class="h-20 w-20 flex-none rounded-md object-cover object-center">
                             <div class="flex-auto space-y-1">
@@ -50,26 +50,27 @@
                             <label for="{{ purchase_form.full_name.id_for_label }}" class="block text-sm font-medium text-gray-700">Full Name</label>
                             {{ purchase_form.full_name }}
                             {% if purchase_form.full_name.errors %}
-                            <p class="mt-2 text-sm text-red-600">{{ purchase_form.full_name.errors.0 }}</p>
+                            <p class="text-sm text-red-500 hidden form-error"></p>
                             {% endif %}
                         </div>
                         <div>
                             <label for="{{ purchase_form.phone.id_for_label }}" class="block text-sm font-medium text-gray-700">Phone Number</label>
                             {{ purchase_form.phone }}
                             {% if purchase_form.phone.errors %}
-                            <p class="mt-2 text-sm text-red-600">{{ purchase_form.phone.errors.0 }}</p>
+                            <p class="text-sm text-red-500 hidden form-error"></p>
                             {% endif %}
                         </div>
                         <div>
                             <label for="{{ purchase_form.address.id_for_label }}" class="block text-sm font-medium text-gray-700">Full Address</label>
                             {{ purchase_form.address }}
                             {% if purchase_form.address.errors %}
-                            <p class="mt-2 text-sm text-red-600">{{ purchase_form.address.errors.0 }}</p>
+                            <p class="text-sm text-red-500 hidden form-error"></p>
                             {% endif %}
                         </div>
                         <div>
                             <label for="{{ purchase_form.notes.id_for_label }}" class="block text-sm font-medium text-gray-700">Additional Notes (Optional)</label>
                             {{ purchase_form.notes }}
+                            <p class="text-sm text-red-500 hidden form-error"></p>
                         </div>
                     </div>
   
@@ -105,94 +106,207 @@
         </div>
     </div>
 </div>
+<!-- Validation Error Modal -->
+<div id="validation-error-modal" class="fixed inset-0 z-50 hidden bg-black bg-opacity-50 flex items-center justify-center">
+    <div class="bg-white rounded-lg p-6 max-w-md w-full">
+        <div class="flex justify-between items-center border-b pb-4">
+            <h2 class="text-lg font-semibold text-red-600">Invalid Input</h2>
+            <button onclick="closeValidationModal()" class="text-gray-500 hover:text-gray-700">&times;</button>
+        </div>
+        <div class="mt-4 text-gray-800" id="validation-error-message">
+            Your input contains forbidden characters!
+        </div>
+        <div class="mt-6 text-right">
+            <button onclick="closeValidationModal()" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">OK</button>
+        </div>
+    </div>
+</div>
+<div id="purchase-error-modal" class="fixed inset-0 z-50 hidden bg-black bg-opacity-50 flex items-center justify-center">
+    <div class="bg-white rounded-lg p-6 max-w-md w-full">
+        <div class="flex justify-between items-center border-b pb-4">
+            <h2 class="text-lg font-semibold text-red-600">Please Fix These Errors</h2>
+            <button onclick="closePurchaseErrorModal()" class="text-gray-500 hover:text-gray-700">&times;</button>
+        </div>
+        <div class="mt-4 text-gray-800 space-y-2" id="purchase-error-message">
+            <!-- Error messages will be inserted here -->
+        </div>
+        <div class="mt-6 text-right">
+            <button onclick="closePurchaseErrorModal()" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">Fix Errors</button>
+        </div>
+    </div>
+</div>
+
 
 <script>
-document.getElementById('purchase-form').addEventListener('submit', function(e) {
-    e.preventDefault();
+    function containsForbiddenChars(str) {
+        const forbiddenPattern = /[<>]|<script.*?>.*?<\/script>/i;
+        return forbiddenPattern.test(str);
+    }
     
-    // Check if user has a registered bank card
-    fetch("{% url 'authentication:check_bank_card' %}")
-    .then(response => response.json())
-    .then(data => {
-        if (!data.has_bank_card) {
-            // Redirect to bank card registration
-            window.location.href = "{% url 'authentication:add_bank_card' %}";
-        } else {
-            // Show payment confirmation modal
-            showPaymentConfirmationModal(data.bank_card);
-        }
-    })
-    .catch(error => {
-        console.error('Error checking bank card:', error);
-        alert('An error occurred while processing your request');
-    });
-});
-
-function showPaymentConfirmationModal(bankCard) {
-    const modalContent = `
-        <div class="space-y-2">
-            <p><strong>Card Holder:</strong> ${bankCard.card_holder_name}</p>
-            <p><strong>Card Number:</strong> **** **** **** ${bankCard.card_number.slice(-4)}</p>
-            <p><strong>Bank:</strong> ${bankCard.bank}</p>
-            <p><strong>Expiry Date:</strong> ${bankCard.expiry_date}</p>
-        </div>
-    `;
-
-    document.getElementById('bank-card-details').innerHTML = modalContent;
-    document.getElementById('payment-confirmation-modal').classList.remove('hidden');
-
-    document.getElementById('close-modal').addEventListener('click', () => {
-        document.getElementById('payment-confirmation-modal').classList.add('hidden');
-    });
-
-    document.getElementById('confirm-payment').addEventListener('click', () => {
-        processPurchase();
-    });
-
-    document.getElementById('cancel-payment').addEventListener('click', () => {
-        document.getElementById('payment-confirmation-modal').classList.add('hidden');
-    });
-}
-
-function processPurchase() {
-    const formData = new FormData(document.getElementById('purchase-form'));
+    document.getElementById('purchase-form').addEventListener('submit', function(e) {
+        e.preventDefault();
     
-    fetch("{% url 'purchase:process_purchase' %}", {
-        method: 'POST',
-        body: formData,
-        headers: {
-            'X-CSRFToken': '{{ csrf_token }}'
+        const address = document.getElementById("id_address").value;
+        const notes = document.getElementById("id_notes").value;
+    
+        if (containsForbiddenChars(address) || containsForbiddenChars(notes)) {
+            showValidationModal();
+            return; 
         }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.status === 'success') {
-            // Hide payment confirmation modal
-            document.getElementById('payment-confirmation-modal').classList.add('hidden');
+    
+        fetch("{% url 'authentication:check_bank_card' %}")
+            .then(response => response.json())
+            .then(data => {
+                if (!data.has_bank_card) {
+                    window.location.href = "{% url 'authentication:add_bank_card' %}";
+                } else {
+                    showPaymentConfirmationModal(data.bank_card);
+                }
+            })
+            .catch(error => {
+                console.error('Error checking bank card:', error);
+                alert('An error occurred while checking your bank card.');
+            });
+    });
+    
+    function showValidationModal() {
+        document.getElementById('validation-error-modal').classList.remove('hidden');
+    }
+    function showPurchaseErrorModal(errors) {
+        const messageContainer = document.getElementById('purchase-error-message');
+        messageContainer.innerHTML = '';  // Clear previous messages
+
+        // Create a more user-friendly error display
+        const errorList = document.createElement('ul');
+        errorList.className = 'list-disc pl-5 text-red-600';
+
+        Object.keys(errors).forEach(field => {
+            const errorMsg = errors[field][0];
+            const listItem = document.createElement('li');
             
-            // Redirect to shipment page
-            window.location.href = data.shipment_url;
-        } else {
-            alert(data.message || 'An error occurred during purchase');
+            // Format field names to be more user-friendly
+            let fieldDisplay = field;
+            if (field === 'full_name') fieldDisplay = 'Full Name';
+            else if (field === 'phone') fieldDisplay = 'Phone Number';
+            else if (field === 'address') fieldDisplay = 'Address';
+            else if (field === 'notes') fieldDisplay = 'Additional Notes';
+            else if (field === 'general') fieldDisplay = 'Error';
+            else if (field === 'stock') fieldDisplay = 'Stock Issue';
             
-            if (data.errors) {
-                Object.keys(data.errors).forEach(field => {
-                    const errorElement = document.querySelector(`#id_${field} + p`) || 
-                                         document.querySelector(`[name="${field}"] + p`);
-                    if (errorElement) {
-                        errorElement.textContent = data.errors[field][0];
-                        errorElement.classList.remove('hidden');
-                    }
-                });
+            // Only show field name for actual form fields
+            if (field !== 'general') {
+                listItem.innerHTML = `<strong>${fieldDisplay}:</strong> ${errorMsg}`;
+            } else {
+                listItem.innerHTML = errorMsg;
             }
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('An error occurred during purchase');
-    });
-}
+            
+            errorList.appendChild(listItem);
+        });
+
+        messageContainer.appendChild(errorList);
+        
+        // Add helpful instructions
+        const helpText = document.createElement('p');
+        helpText.className = 'mt-4 text-sm text-gray-600';
+        helpText.textContent = 'Please correct these errors and try again.';
+        messageContainer.appendChild(helpText);
+
+        document.getElementById('purchase-error-modal').classList.remove('hidden');
+    }
+
+    function closePurchaseErrorModal() {
+        document.getElementById('purchase-error-modal').classList.add('hidden');
+    }
+
+
+    function closeValidationModal() {
+        document.getElementById('validation-error-modal').classList.add('hidden');
+    }
+    
+    function showPaymentConfirmationModal(bankCard) {
+        const modalContent = `
+            <div class="space-y-2">
+                <p><strong>Card Holder:</strong> ${bankCard.card_holder_name}</p>
+                <p><strong>Card Number:</strong> **** **** **** ${bankCard.card_number.slice(-4)}</p>
+                <p><strong>Bank:</strong> ${bankCard.bank}</p>
+                <p><strong>Expiry Date:</strong> ${bankCard.expiry_date}</p>
+            </div>
+        `;
+    
+        document.getElementById('bank-card-details').innerHTML = modalContent;
+        document.getElementById('payment-confirmation-modal').classList.remove('hidden');
+    
+        document.getElementById('close-modal').onclick = () => {
+            document.getElementById('payment-confirmation-modal').classList.add('hidden');
+        };
+    
+        document.getElementById('confirm-payment').onclick = () => {
+            processPurchase();
+        };
+    
+        document.getElementById('cancel-payment').onclick = () => {
+            document.getElementById('payment-confirmation-modal').classList.add('hidden');
+        };
+    }
+    
+    function processPurchase() {
+        const formData = new FormData(document.getElementById('purchase-form'));
+
+        fetch("{% url 'purchase:process_purchase' %}", {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        })
+        .then(response => response.json().then(data => ({ status: response.status, data })))
+        .then(({ status, data }) => {
+            if (status === 200 && data.status === 'success') {
+                document.getElementById('payment-confirmation-modal').classList.add('hidden');
+                window.location.href = data.shipment_url;
+            } else {
+                // Clear all previous error messages
+                document.querySelectorAll('.form-error').forEach(el => {
+                    el.textContent = '';
+                    el.classList.add('hidden');
+                });
+
+                if (data.errors) {
+                    // Highlight form fields with errors
+                    Object.keys(data.errors).forEach(field => {
+                        if (field !== 'general' && field !== 'stock') {
+                            const inputField = document.getElementById(`id_${field}`);
+                            if (inputField) {
+                                inputField.classList.add('border-red-500');
+                                
+                                const errorElement = document.querySelector(`#id_${field} + p.form-error`);
+                                if (errorElement) {
+                                    errorElement.textContent = data.errors[field][0];
+                                    errorElement.classList.remove('hidden');
+                                }
+                            }
+                        }
+                    });
+                    
+                    // Show detailed error modal
+                    showPurchaseErrorModal(data.errors);
+                } else {
+                    // If no specific errors, show a general error message
+                    showPurchaseErrorModal({ 
+                        general: [data.message || 'An error occurred during purchase. Please try again.'] 
+                    });
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showPurchaseErrorModal({ 
+                general: ['A network error occurred. Please check your internet connection and try again.'] 
+            });
+        });
+    }
 </script>
+    
 
 {% include 'footer.html' %}
 {% endblock content %}

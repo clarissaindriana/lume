@@ -10,7 +10,7 @@ from cart.models import CartItem
 from products.models import Product
 from authentication.models import Profile
 
-# Change the login_url to match what the test expects
+
 @login_required(login_url='login')
 def show_purchase(request):
     cart_items = CartItem.objects.filter(user=request.user).select_related('product')
@@ -25,7 +25,7 @@ def show_purchase(request):
     }
     return render(request, 'purchase.html', context)
 
-# Change the login_url to match what the test expects
+
 @login_required(login_url='login')
 @transaction.atomic
 def process_purchase(request):
@@ -36,7 +36,8 @@ def process_purchase(request):
         if not cart_items.exists():
             return JsonResponse({
                 'status': 'error', 
-                'message': 'Your cart is empty'
+                'message': 'Your cart is empty',
+                'errors': {'general': ['Your shopping cart is empty. Please add items before checkout.']}
             }, status=400)
         
         # First check stock availability before form validation
@@ -44,17 +45,34 @@ def process_purchase(request):
             if cart_item.quantity > cart_item.product.stock:
                 return JsonResponse({
                     'status': 'error', 
-                    'message': f'Insufficient stock for {cart_item.product.product_name}'
+                    'message': f'Insufficient stock for {cart_item.product.product_name}',
+                    'errors': {'stock': [f'Insufficient stock for {cart_item.product.product_name}. Only {cart_item.product.stock} available.']}
                 }, status=400)
         
         form = PurchaseForm(request.POST)
         if not form.is_valid():
+            # Improve error messages for better user understanding
+            error_messages = {}
+            for field, errors in form.errors.items():
+                field_name = field
+                if field == 'full_name':
+                    field_name = 'Full Name'
+                elif field == 'phone':
+                    field_name = 'Phone Number'
+                elif field == 'address':
+                    field_name = 'Address'
+                elif field == 'notes':
+                    field_name = 'Additional Notes'
+                
+                error_messages[field] = [str(error) for error in errors]
+            
             return JsonResponse({
                 'status': 'error', 
-                'message': 'Invalid form submission',
-                'errors': form.errors
+                'message': 'Please correct the errors in the form',
+                'errors': error_messages
             }, status=400)
         
+      
         total_price = sum(item.product.price * item.quantity for item in cart_items)
         
         cleaned_data = form.cleaned_data
@@ -91,11 +109,15 @@ def process_purchase(request):
             'status': 'success', 
             'order_id': str(order.id),
             'shipment_url': reverse('purchase:show_shipment', args=[str(order.id)])
-        })  # This should return status 200 by default
+        })
     
-    return JsonResponse({'status': 'error', 'message': 'Invalid request'}, status=400)
+    return JsonResponse({
+        'status': 'error', 
+        'message': 'Invalid request method',
+        'errors': {'general': ['Invalid request method. Please use POST to submit your order.']}
+    }, status=400)
 
-# Change the login_url to match what the test expects
+
 @login_required(login_url='login')
 def show_shipment(request, order_id):
     try:
@@ -112,7 +134,7 @@ def show_shipment(request, order_id):
     except Order.DoesNotExist:
         return redirect('products:product_list')
 
-# Change the login_url to match what the test expects
+
 @login_required(login_url='login')
 def show_order_history(request):
     orders = Order.objects.filter(user=request.user).prefetch_related('items__product').order_by('-created_at')
@@ -122,7 +144,7 @@ def show_order_history(request):
     }
     return render(request, 'order_history.html', context)
 
-# Change the login_url to match what the test expects
+
 @login_required(login_url='login')
 def seller_order_management(request):
     try:
@@ -154,7 +176,7 @@ def seller_order_management(request):
     }
     return render(request, 'seller_order_management.html', context)
 
-# Change the login_url to match what the test expects
+
 @login_required(login_url='login')
 def update_order_status(request, order_id):
     try:
@@ -198,7 +220,7 @@ def update_order_status(request, order_id):
         'message': 'Invalid request method'
     }, status=400)
 
-# Change the login_url to match what the test expects
+
 @login_required(login_url='login')
 def seller_shipment_details(request, order_id):
     try:
