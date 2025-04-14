@@ -6,6 +6,7 @@ from django.views.decorators.http import require_POST
 from .models import Product
 from authentication.models import Profile
 from .forms import ProductForm
+from django.db.models import Avg
 
 def product_list(request):
     user = request.user
@@ -16,14 +17,21 @@ def product_list(request):
         except Profile.DoesNotExist:
             pass
     
-    query = request.GET.get('q', '')  
+    query = request.GET.get('q', '')
+    filter_option = request.GET.get('filter', '')
     
     products = Product.objects.all()
     
     if query:
         products = products.filter(
-            Q(product_name__icontains=query) | Q(description__icontains=query)
-        )
+            Q(product_name__icontains=query) | Q(description__icontains=query))
+    
+    if filter_option == 'price_high_low':
+        products = products.order_by('-price')
+    elif filter_option == 'price_low_high':
+        products = products.order_by('price')
+    elif filter_option == 'rating_high':
+        products = products.annotate(avg_rating=Avg('ratings__score')).order_by('-avg_rating')
     
     favorited_products = []
     if user.is_authenticated:
@@ -32,7 +40,8 @@ def product_list(request):
 
     return render(request, 'product_list.html', {
         'products': products,
-        'favorited_products': favorited_products
+        'favorited_products': favorited_products,
+        'current_filter': filter_option,
     })
 
 @login_required(login_url='authentication:login')

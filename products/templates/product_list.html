@@ -8,20 +8,41 @@
     <div class="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24 lg:max-w-7xl lg:px-8">
         <h2 class="text-xl font-bold text-gray-900">Products List</h2>
 
-        <form method="GET" action="" class="mb-4 flex gap-2">
-            <input 
-                type="text" 
-                name="q" 
-                value="{{ request.GET.q }}" 
-                placeholder="Search products..." 
-                class="flex-grow p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-400 focus:outline-none placeholder-gray-400"
-            />
-            <button 
-                type="submit"
-                class="bg-gray-800 text-white px-4 py-2 rounded-md hover:bg-gray-700">
-                Search
-            </button>
-        </form>        
+        <div class="flex flex-wrap items-center gap-4 mb-4">
+            <form method="GET" action="" class="flex flex-grow gap-2">
+                <input 
+                    type="text" 
+                    name="q" 
+                    value="{{ request.GET.q }}" 
+                    placeholder="Search products..." 
+                    class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-400 focus:outline-none placeholder-gray-400"
+                />
+                <button 
+                    type="submit"
+                    class="bg-gray-800 text-white px-4 py-2 rounded-md hover:bg-gray-700 whitespace-nowrap">
+                    Search
+                </button>
+            </form>
+        
+            <form method="GET" action="" class="relative">
+                <select 
+                    name="filter" 
+                    id="filter" 
+                    class="appearance-none bg-white border border-gray-300 rounded-md px-4 py-2 pr-8 focus:ring-2 focus:ring-gray-400 focus:outline-none"
+                    onchange="this.form.submit()"
+                >
+                    <option value="">Sort by</option>
+                    <option value="price_high_low" {% if current_filter == 'price_high_low' %}selected{% endif %}>Highest Price</option>
+                    <option value="price_low_high" {% if current_filter == 'price_low_high' %}selected{% endif %}>Lowest Price</option>
+                    <option value="rating_high" {% if current_filter == 'rating_high' %}selected{% endif %}>Highest Rating</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                    <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
+                    </svg>
+                </div>
+            </form>
+        </div>        
 
         {% if user.is_authenticated and user.profile.role == 'seller' %}
             <a href="{% url 'products:add_product' %}" class="text-blue-600 hover:text-blue-800">Add Product</a>
@@ -46,7 +67,7 @@
                         {% endif %}
                         <a href="{% url 'review:show_review' product.id %}" class="block">
                             <div class="relative h-72 w-full overflow-hidden rounded-lg">
-                                <img src="{{ product.product_image }}" alt="{{ product.product_name }}" class="h-full w-full object-cover object-center">
+                                <img src="{{ product.product_image|escape }}" alt="{{ product.product_name }}" class="h-full w-full object-cover object-center">
                                 <!-- Favorite Button -->
                             </div>
                             <div class="relative mt-4">
@@ -61,7 +82,7 @@
                                     </div>
                                 </div>
                                 <p class="mt-2 text-sm text-gray-500 pl-13">
-                                    {{ product.description }}
+                                    {{ product.description|escape }}
                                 </p>
                             </div>
                             <div class="absolute inset-x-0 top-0 flex h-72 items-end justify-end overflow-hidden rounded-lg p-4">
@@ -74,7 +95,7 @@
                         {% if product.stock > 0 %}
                             {% if user.profile.role == 'user' or not user.is_authenticated %}
                                 <button 
-                                onclick="addToCart('{{ product.id }}', '{{ product.product_name }}', '{{ product.product_image }}', '{{ product.price }}')" 
+                                onclick="addToCart('{{ product.id }}', '{{ product.product_name }}', '{{ product.product_image|escape }}', '{{ product.price }}')" 
                                 data-stock="{{ product.stock }}"
                                 id="addToBagButton{{ product.id }}"
                                 class="relative flex items-center justify-center rounded-md border border-transparent bg-gray-100 px-8 py-2 text-sm font-medium text-gray-900 hover:bg-gray-200">
@@ -186,6 +207,31 @@
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
+
+// Add this to your existing JavaScript
+document.addEventListener('DOMContentLoaded', function() {
+    const filterSelect = document.getElementById('filter');
+    if (filterSelect) {
+        filterSelect.addEventListener('change', function() {
+            const searchQuery = new URLSearchParams(window.location.search).get('q') || '';
+            const form = this.closest('form') || document.createElement('form');
+            form.method = 'GET';
+            form.action = '';
+            
+            if (searchQuery) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'q';
+                input.value = searchQuery;
+                form.appendChild(input);
+            }
+            
+            form.appendChild(this);
+            document.body.appendChild(form);
+            form.submit();
+        });
+    }
+});
 
 function getCookie(name) {
       let cookieValue = null;
@@ -323,7 +369,7 @@ function deleteProduct(productId) {
                     alert('Produk berhasil dihapus!');
                     window.location.reload();
                 } else {
-                    alert('Gagal menghapus produk: ' + data.message);
+                    alert('Gagal menghapus produk: ' + data.message.replace(/</g, "&lt;"));
                 }
             })
             .catch(error => {
