@@ -1,3 +1,4 @@
+import re
 from django import forms
 
 class PurchaseForm(forms.Form):
@@ -13,7 +14,7 @@ class PurchaseForm(forms.Form):
     )
     
     phone = forms.CharField(
-        max_length=20, 
+        max_length=13, 
         widget=forms.TextInput(attrs={
             'class': 'appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm',
             'placeholder': 'Enter your phone number',
@@ -45,9 +46,6 @@ class PurchaseForm(forms.Form):
     )
 
     def clean_phone(self):
-        """
-        Basic phone number validation
-        """
         phone = self.cleaned_data['phone']
         # Remove any non-digit characters
         phone = ''.join(filter(str.isdigit, phone))
@@ -57,3 +55,15 @@ class PurchaseForm(forms.Form):
             raise forms.ValidationError('Please enter a valid phone number')
         
         return phone
+    
+    def clean_address(self):
+        address = self.cleaned_data.get('address')
+        if re.search(r'[<>]|<script.*?>.*?</script>', address, re.IGNORECASE):
+            raise forms.ValidationError("Address contains forbidden characters.")
+        return address
+
+    def clean_notes(self):
+        notes = self.cleaned_data.get('notes', '')
+        if re.search(r'[<>]|<script.*?>.*?</script>', notes, re.IGNORECASE):
+            raise forms.ValidationError("Notes contain forbidden characters.")
+        return notes

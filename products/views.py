@@ -1,12 +1,30 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponseForbidden
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from .models import Product
 from authentication.models import Profile
 from .forms import ProductForm
-from django.db.models import Avg
+from functools import wraps
+
+# Custom decorator to check if user is a seller
+def seller_required(view_func):
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        # Check if user is authenticated and has a seller role
+        if not request.user.is_authenticated:
+            return redirect('authentication:login')
+        
+        try:
+            profile = Profile.objects.get(user=request.user)
+            if profile.role != 'seller':
+                return HttpResponseForbidden("Access denied. Seller privileges required.")
+        except Profile.DoesNotExist:
+            return HttpResponseForbidden("Access denied. No user profile found.")
+            
+        return view_func(request, *args, **kwargs)
+    return wrapper
 
 def product_list(request):
     user = request.user
@@ -44,7 +62,7 @@ def product_list(request):
         'current_filter': filter_option,
     })
 
-@login_required(login_url='authentication:login')
+@seller_required  
 def add_product(request):
     if request.method == "POST":
         form = ProductForm(request.POST)
@@ -59,7 +77,7 @@ def add_product(request):
     form = ProductForm()
     return render(request, "add_product.html", {'form': form})
 
-@login_required(login_url='authentication:login')
+@seller_required  
 def update_product(request, id):
     product = get_object_or_404(Product, pk=id)
 
@@ -78,7 +96,7 @@ def update_product(request, id):
     return render(request, "update_product.html", {'form': form, 'product': product})
 
 @require_POST
-@login_required(login_url='authentication:login')
+@seller_required  
 def delete_product(request, id):
     product = get_object_or_404(Product, pk=id)
 

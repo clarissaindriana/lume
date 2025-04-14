@@ -93,7 +93,7 @@
                     </div>
                     <div class="mt-6">
                         {% if product.stock > 0 %}
-                            {% if user.profile.role == 'user' or not user.is_authenticated %}
+                            {% if user.profile.role == 'user' %}
                                 <button 
                                 onclick="addToCart('{{ product.id }}', '{{ product.product_name }}', '{{ product.product_image|escape }}', '{{ product.price }}')" 
                                 data-stock="{{ product.stock }}"

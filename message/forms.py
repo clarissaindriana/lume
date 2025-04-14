@@ -55,6 +55,9 @@ class MessageForm(forms.ModelForm):
     def clean_content(self):
         content = self.cleaned_data['content']
 
+        if not content.strip():
+            raise ValidationError("Message cannot be empty")
+
         if 'http://' in content or 'javascript:' in content:
             raise ValidationError("Only secure (https) links are allowed.")
 
