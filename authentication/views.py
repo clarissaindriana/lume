@@ -19,6 +19,7 @@ from django.core.mail import send_mail
 from django.contrib.auth.models import User
 from authentication.forms import BankCardForm
 from authentication.models import BankCard
+from django.db import transaction
 
 logger = logging.getLogger(__name__)
 
@@ -329,9 +330,10 @@ def add_bank_card(request):
     if request.method == 'POST':
         form = BankCardForm(request.POST)
         if form.is_valid():
-            bank_card = form.save(commit=False)
-            bank_card.user = request.user
-            bank_card.save()
+            with transaction.atomic():  # Memulai transaksi atomik
+                    bank_card = form.save(commit=False)
+                    bank_card.user = request.user
+                    bank_card.save()
             
             messages.success(request, 'Bank card details saved successfully!')
             return redirect('authentication:manage_bank_card')
