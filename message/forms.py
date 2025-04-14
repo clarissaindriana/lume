@@ -55,7 +55,6 @@ class MessageForm(forms.ModelForm):
     def clean_content(self):
         content = self.cleaned_data['content']
 
-        # Validasi pesan kosong atau hanya whitespace
         if not content.strip():
             raise ValidationError("Message cannot be empty")
 
