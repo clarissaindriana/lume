@@ -7,6 +7,8 @@ from .models import Product
 from authentication.models import Profile
 from .forms import ProductForm
 from functools import wraps
+from django.db.models import Avg
+
 
 # Custom decorator to check if user is a seller
 def seller_required(view_func):
