@@ -101,11 +101,20 @@
             </ul>
             
             <div class="p-2 text-sm font-medium text-gray-900 dark:text-white">
-              <a href="{% url 'authentication:logout' %}" title="" class="inline-flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-600"> Sign Out </a>
+              <form method="POST" action="{% url 'authentication:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="inline-flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-600">Sign Out</button>
+              </form>
             </div>
+            
           {% else %}
             <div class="p-2 text-sm font-medium text-gray-900 dark:text-white">
-              <a href="{% url 'authentication:login' %}" title="" class="inline-flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-600"> Sign In </a>
+              <form method="POST" action="{% url 'authentication:login' %}">
+                {% csrf_token %}
+                <button type="submit" class="inline-flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-600">
+                  Sign In
+                </button>
+              </form>
             </div>
           {% endif %}
         </div>

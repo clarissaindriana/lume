@@ -1,4 +1,6 @@
 # forms.py
+import html
+import re
 from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
@@ -6,23 +8,53 @@ from django.contrib.auth.forms import AuthenticationForm
 from authentication.models import Profile
 from django.contrib.auth.forms import PasswordChangeForm
 from authentication.models import BankCard
-from django.core.validators import RegexValidator
+from django.core.validators import RegexValidator, EmailValidator, ValidationError
+
+
+def validate_password_strength(value):
+    if not re.search(r'[A-Z]', value) or not re.search(r'[0-9]', value) or not re.search(r'[@$!%*?&]', value):
+        raise ValidationError("Password must contain at least one uppercase letter, one number, and one special character")
+    return value
 
 class RegistrationForm(UserCreationForm):
-    email = forms.EmailField(required=True)
+    email = forms.EmailField(required=True,validators=[EmailValidator])
     phone_number = forms.CharField(max_length=15, required=True)
     role = forms.ChoiceField(choices=Profile.ROLE_CHOICES, required=True, label="Role")
     display_name = forms.CharField(max_length=50, required=True, label="Display Name")  # Add this line
-
+    password1 = forms.CharField(
+        widget=forms.PasswordInput,
+        validators=[validate_password_strength],
+        label="Password"
+    )
     class Meta:
         model = User
         fields = ['username', 'display_name', 'email', 'phone_number', 'password1', 'password2', 'role']  # Add display_name here
 
     def clean_email(self):
         email = self.cleaned_data.get('email')
+        email = email.strip()
+        email = html.escape(email)
         if User.objects.filter(email=email).exists():
             raise forms.ValidationError("Email already exists")
         return email
+    
+    def clean_display_name(self):
+        display_name = self.cleaned_data.get('display_name')
+        display_name = display_name.strip() 
+        display_name = html.escape(display_name)
+        return display_name
+    
+    def clean_phone_number(self):
+        phone_number = self.cleaned_data.get('phone_number')
+        phone_number = phone_number.strip()  
+        return phone_number
+    
+    def clean_username(self):
+        username = self.cleaned_data.get('username')
+        if not re.match(r'^[\w]+$', username):  # hanya alphanumeric dan underscores
+            raise forms.ValidationError("Username contains invalid characters")
+        username = html.escape(username)
+        return username
     
     def save(self, commit=True):
         user = super().save(commit=False)
