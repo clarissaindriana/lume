@@ -1,3 +1,4 @@
+import logging
 import random
 import io
 import base64
@@ -18,6 +19,9 @@ from django.core.mail import send_mail
 from django.contrib.auth.models import User
 from authentication.forms import BankCardForm
 from authentication.models import BankCard
+from django.db import transaction
+
+logger = logging.getLogger(__name__)
 
 def register(request):
     if request.method == 'POST':
@@ -101,6 +105,9 @@ def login_user(request):
             # Login failed, increment attempts
             request.session['login_attempts'] = request.session.get('login_attempts', 0) + 1
             error_message = "Invalid username or password."
+            
+            # Log failed login attempt
+            logger.warning(f"Failed login attempt for username: {username}")
             
             # Generate captcha if needed
             if request.session.get('login_attempts', 0) >= 5:
@@ -276,6 +283,9 @@ def verify_otp(request):
                 del request.session['otp_code']
                 del request.session['otp_attempts']
                 messages.error(request, 'Maximum OTP attempts reached. Please register again.')
+                # Log failed login attempt
+                logger.warning(f"Failed OTP attempts for user: {request.session.get('registration_data', {}).get('username')}")
+            
                 return redirect('authentication:register')
             
             messages.error(request, f'Invalid OTP code. {3 - otp_attempts} attempts remaining.')
@@ -300,8 +310,9 @@ def resend_otp(request):
     send_mail(subject, message, from_email, recipient_list, fail_silently=False)
     
     messages.success(request, 'New OTP code has been sent to your email')
+    logger.info(f"New OTP sent to: {request.session['registration_data']['email']}")
+    
     return redirect('authentication:verify_otp')
-
 
 @login_required(login_url='authentication:login')
 def manage_bank_card(request):
@@ -319,9 +330,10 @@ def add_bank_card(request):
     if request.method == 'POST':
         form = BankCardForm(request.POST)
         if form.is_valid():
-            bank_card = form.save(commit=False)
-            bank_card.user = request.user
-            bank_card.save()
+            with transaction.atomic():  # Memulai transaksi atomik
+                    bank_card = form.save(commit=False)
+                    bank_card.user = request.user
+                    bank_card.save()
             
             messages.success(request, 'Bank card details saved successfully!')
             return redirect('authentication:manage_bank_card')

@@ -180,6 +180,12 @@ def seller_order_management(request):
 @login_required(login_url='login')
 def update_order_status(request, order_id):
     try:
+        # Validasi UUID
+        order_id = uuid.UUID(order_id)
+    except ValueError:
+        return JsonResponse({'status': 'error', 'message': 'Invalid order ID'}, status=400)
+
+    try:
         profile = Profile.objects.get(user=request.user)
         if profile.role != 'seller':
             return JsonResponse({'status': 'error', 'message': 'Unauthorized'}, status=403)
@@ -233,11 +239,11 @@ def seller_shipment_details(request, order_id):
     
     try:
         seller_products = Product.objects.filter(user=request.user)
+
+        order_id = uuid.UUID(order_id)
         
-        order = Order.objects.filter(
-            id=str(order_id),
-            items__product__in=seller_products
-        ).distinct().first()
+        order = Order.objects.filter(id=order_id, items__product__in=seller_products).distinct().first()
+
         
         if not order:
             return redirect('purchase:seller_order_management')

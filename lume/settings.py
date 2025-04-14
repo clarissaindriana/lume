@@ -152,3 +152,9 @@ EMAIL_HOST_PASSWORD = 'cqvh vudp bbzh sfms'
 DEFAULT_FROM_EMAIL = 'lume.marketplacepkpl@gmail.com'  
 
 ssl._create_default_https_context = ssl._create_unverified_context
+
+# Mengaktifkan Secure Cookies
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+
+SESSION_COOKIE_AGE = 3600
