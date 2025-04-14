@@ -70,15 +70,4 @@ class ProductForm(ModelForm):
                 f"URL harus mengarah ke file gambar dengan ekstensi: {', '.join(ALLOWED_EXTENSIONS)}"
             )
 
-        if self._check_image_url:
-            try:
-                import requests
-                response = requests.head(image_url, timeout=5)
-                if not response.ok or 'image/' not in response.headers.get('Content-Type', ''):
-                    raise ValidationError("URL tidak mengarah ke file gambar yang valid.")
-            except requests.RequestException:
-                raise ValidationError("Tidak dapat memverifikasi URL gambar.")
-
-        return image_url
-
     _check_image_url = False
