@@ -22,10 +22,13 @@ def product_list(request):
     
     products = Product.objects.all()
     
+    if profile and profile.role == 'seller':
+        products = products.filter(user=user)
+
     if query:
         products = products.filter(
             Q(product_name__icontains=query) | Q(description__icontains=query))
-    
+
     if filter_option == 'price_high_low':
         products = products.order_by('-price')
     elif filter_option == 'price_low_high':
@@ -46,6 +49,9 @@ def product_list(request):
 
 @login_required(login_url='authentication:login')
 def add_product(request):
+    if not hasattr(request.user, 'profile') or request.user.profile.role != 'seller':
+        return JsonResponse({"success": False, "error": "Unauthorized"}, status=403)
+    
     if request.method == "POST":
         form = ProductForm(request.POST)
         if form.is_valid():
