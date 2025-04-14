@@ -8,7 +8,7 @@ from authentication.models import Profile
 from .forms import ProductForm
 from functools import wraps
 from django.db.models import Avg
-
+import re
 
 # Custom decorator to check if user is a seller
 def seller_required(view_func):
@@ -38,6 +38,12 @@ def product_list(request):
             pass
     
     query = request.GET.get('q', '')
+    if query:
+        if len(query) > 100:
+            query = query[:100]
+        if not re.match(r'^[\w\s\-.,@]+$', query):
+            query = ''
+
     filter_option = request.GET.get('filter', '')
     
     products = Product.objects.all()
@@ -48,6 +54,7 @@ def product_list(request):
     if query:
         products = products.filter(
             Q(product_name__icontains=query) | Q(description__icontains=query))
+        query = query.replace('<', '&lt;').replace('>', '&gt;')
 
     if filter_option == 'price_high_low':
         products = products.order_by('-price')
@@ -65,6 +72,7 @@ def product_list(request):
         'products': products,
         'favorited_products': favorited_products,
         'current_filter': filter_option,
+        'search_query': query,
     })
 
 @seller_required  

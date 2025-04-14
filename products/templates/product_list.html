@@ -13,9 +13,10 @@
                 <input 
                     type="text" 
                     name="q" 
-                    value="{{ request.GET.q }}" 
+                    value="{{ search_query }}" 
                     placeholder="Search products..." 
                     class="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-400 focus:outline-none placeholder-gray-400"
+                    maxlength="100"
                 />
                 <button 
                     type="submit"
