@@ -14,13 +14,10 @@ def product_list(request):
         try:
             profile = Profile.objects.get(user=user)
         except Profile.DoesNotExist:
-            # Create a default profile or handle the case appropriately
             pass
     
-    # Add the missing query variable initialization
     query = request.GET.get('q', '')  
     
-    # It seems products is not defined before the query filter is applied
     products = Product.objects.all()
     
     if query:
@@ -28,10 +25,8 @@ def product_list(request):
             Q(product_name__icontains=query) | Q(description__icontains=query)
         )
     
-    # Get favorited products for the current user
     favorited_products = []
     if user.is_authenticated:
-        # Import inside the function to avoid circular import
         from favorite.models import Favorite
         favorited_products = Favorite.objects.filter(user=user).values_list('product_id', flat=True)
 
@@ -39,10 +34,6 @@ def product_list(request):
         'products': products,
         'favorited_products': favorited_products
     })
-
-def product_detail(request, pk):
-    product = get_object_or_404(Product, pk=pk)
-    return render(request, 'product_detail.html', {'product': product})
 
 @login_required(login_url='authentication:login')
 def add_product(request):
@@ -63,7 +54,6 @@ def add_product(request):
 def update_product(request, id):
     product = get_object_or_404(Product, pk=id)
 
-    # Hanya pemilik produk yang bisa mengedit
     if product.user != request.user:
         return JsonResponse({'success': False, 'error': 'Unauthorized'}, status=403)
 
@@ -83,7 +73,6 @@ def update_product(request, id):
 def delete_product(request, id):
     product = get_object_or_404(Product, pk=id)
 
-    # Hanya pemilik produk yang boleh menghapus
     if product.user != request.user:
         return JsonResponse({'status': 'error', 'message': 'Unauthorized'}, status=403)
 

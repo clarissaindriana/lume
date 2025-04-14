@@ -39,7 +39,7 @@
                             {% for item in order.items.all %}
                                 <div class="flex items-center space-x-4">
                                     <div class="flex-shrink-0 w-20 h-20">
-                                        <img src="{{ item.product.product_image.url }}" 
+                                        <img src="{{ item.product.product_image }}" 
                                              alt="{{ item.product.product_name }}" 
                                              class="w-full h-full object-cover rounded-md">
                                     </div>

@@ -3,66 +3,115 @@
 {% block content %}
 {% include 'navbar.html' %}
 
-<head>
-    <style>
-        body {
-            background-color: #F8F4F0;
-        }
-    </style>
-</head>
+<title>Edit Product</title>
 
-<body>
-<div class="flex justify-center mt-20 bg-[#F8F4F0]">
-    <div class="w-full max-w-md p-6 bg-white rounded-lg shadow-md">
-        <h2 class="text-2xl font-bold text-gray-900 mb-6">Edit Product</h2>
-
-        <form method="POST" class="space-y-4">
-            {% csrf_token %}
-
-            <div>
-                <label for="product_name" class="block text-gray-700 font-semibold mb-1">Product Name</label>
-                <input type="text" name="product_name" id="product_name" value="{{ product.product_name }}" required 
-                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-400 focus:outline-none placeholder-gray-400"
-                    placeholder="Enter product name" maxlength="100">
-            </div>
-
-            <div>
-                <label for="description" class="block text-gray-700 font-semibold mb-1">Description</label>
-                <textarea name="description" id="description" rows="4" required 
-                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-400 focus:outline-none placeholder-gray-400"
-                    placeholder="Enter product description">{{ product.description }}</textarea>
-            </div>
-
-            <div>
-                <label for="price" class="block text-gray-700 font-semibold mb-1">Price (Rp)</label>
-                <input type="number" name="price" id="price" step="0.01" min="0" value="{{ product.price }}" required 
-                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-400 focus:outline-none placeholder-gray-400"
-                    placeholder="Enter product price">
-            </div>
-
-            <div>
-                <label for="stock" class="block text-gray-700 font-semibold mb-1">Stock</label>
-                <input type="number" name="stock" id="stock" min="0" value="{{ product.stock }}" required 
-                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-400 focus:outline-none placeholder-gray-400"
-                    placeholder="Enter product stock">
-            </div>
-
-            <div>
-                <label for="product_image" class="block text-gray-700 font-semibold mb-1">Product Image URL</label>
-                <input type="url" name="product_image" id="product_image" value="{{ product.product_image }}"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gray-400 focus:outline-none placeholder-gray-400"
-                    placeholder="Enter image URL (optional)">
-            </div>
-
-            <div class="flex justify-end">
-                <button type="submit" class="px-6 py-2 bg-gray-800 text-white font-semibold rounded-md hover:bg-gray-700 transition duration-300">
-                    Update Product
-                </button>
-            </div>
-        </form>
+<div class="min-h-screen bg-gray-50">
+  <div class="flex min-h-full flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div class="sm:mx-auto sm:w-full sm:max-w-md">
+      <img class="mx-auto h-10 w-auto" src="{% static 'images/cosmetics.png' %}" alt="Your Company">
+      <h2 class="mt-6 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900">Edit Product</h2>
     </div>
+
+    <div class="mt-10 sm:mx-auto sm:w-full sm:max-w-[480px]">
+      <div class="bg-white px-6 py-12 shadow sm:rounded-lg sm:px-12">
+        <form class="space-y-6" method="POST" id="updateProductForm">
+          {% csrf_token %}
+          
+          <div>
+            <label for="product_name" class="block text-sm font-medium leading-6 text-gray-900">Product Name</label>
+            <div class="mt-2">
+              <input type="text" name="product_name" id="product_name" value="{{ product.product_name }}" required maxlength="100"
+                class="block w-full rounded-md border-0 px-4 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+            </div>
+          </div>
+
+          <div>
+            <label for="description" class="block text-sm font-medium leading-6 text-gray-900">Description</label>
+            <div class="mt-2">
+              <textarea name="description" id="description" rows="4" required
+                class="block w-full rounded-md border-0 px-4 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">{{ product.description }}</textarea>
+            </div>
+          </div>
+
+          <div>
+            <label for="price" class="block text-sm font-medium leading-6 text-gray-900">Price (Rp)</label>
+            <div class="mt-2">
+              <input type="number" name="price" id="price" step="0.01" min="0" value="{{ product.price }}" required
+                class="block w-full rounded-md border-0 px-4 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+            </div>
+          </div>
+
+          <div>
+            <label for="stock" class="block text-sm font-medium leading-6 text-gray-900">Stock</label>
+            <div class="mt-2">
+              <input type="number" name="stock" id="stock" min="0" value="{{ product.stock }}" required
+                class="block w-full rounded-md border-0 px-4 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+            </div>
+          </div>
+
+          <div>
+            <label for="product_image" class="block text-sm font-medium leading-6 text-gray-900">Product Image URL</label>
+            <div class="mt-2">
+              <input type="url" name="product_image" id="product_image" value="{{ product.product_image }}"
+                class="block w-full rounded-md border-0 px-4 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm">
+            </div>
+          </div>
+
+          <div>
+            <button type="submit"
+              class="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+              Update Product
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 </div>
-</body>
+
+<script>
+  document.getElementById('updateProductForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const submitButton = this.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      submitButton.innerHTML = 'Updating...';
+      
+      fetch(this.action, {
+          method: 'POST',
+          body: new FormData(this),
+          headers: {
+              'X-Requested-With': 'XMLHttpRequest',
+              'X-CSRFToken': this.querySelector('[name=csrfmiddlewaretoken]').value
+          }
+      })
+      .then(response => {
+          if (!response.ok) {
+              throw new Error('Network response was not ok');
+          }
+          return response.json();
+      })
+      .then(data => {
+          if (data.success) {
+              window.location.href = data.redirect_url;
+          } else {
+              if (data.errors) {
+                  alert('Error: ' + JSON.stringify(data.errors));
+              } else {
+                  alert('Update failed. Please try again.');
+              }
+          }
+      })
+      .catch(error => {
+          console.error('Error:', error);
+          alert('An error occurred. Please try again.');
+      })
+      .finally(() => {
+          submitButton.disabled = false;
+          submitButton.innerHTML = 'Update Product';
+      });
+  });
+  </script>
 
 {% include 'footer.html' %}
 {% endblock content %}
