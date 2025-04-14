@@ -67,7 +67,7 @@
                         {% endif %}
                         <a href="{% url 'review:show_review' product.id %}" class="block">
                             <div class="relative h-72 w-full overflow-hidden rounded-lg">
-                                <img src="{{ product.product_image|escape }}" alt="{{ product.product_name }}" class="h-full w-full object-cover object-center">
+                                <img src="{{ product.product_image }}" alt="{{ product.product_name|escape }}" class="h-full w-full object-cover object-center">
                                 <!-- Favorite Button -->
                             </div>
                             <div class="relative mt-4">
@@ -95,7 +95,7 @@
                         {% if product.stock > 0 %}
                             {% if user.profile.role == 'user' or not user.is_authenticated %}
                                 <button 
-                                onclick="addToCart('{{ product.id }}', '{{ product.product_name }}', '{{ product.product_image|escape }}', '{{ product.price }}')" 
+                                onclick="addToCart('{{ product.id }}', '{{ product.product_name }}', '{{ product.product_image }}', '{{ product.price }}')" 
                                 data-stock="{{ product.stock }}"
                                 id="addToBagButton{{ product.id }}"
                                 class="relative flex items-center justify-center rounded-md border border-transparent bg-gray-100 px-8 py-2 text-sm font-medium text-gray-900 hover:bg-gray-200">
