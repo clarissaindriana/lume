@@ -69,5 +69,5 @@ class ProductForm(ModelForm):
             raise ValidationError(
                 f"URL harus mengarah ke file gambar dengan ekstensi: {', '.join(ALLOWED_EXTENSIONS)}"
             )
-
-    _check_image_url = False
+        
+        return image_url
