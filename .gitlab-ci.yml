@@ -19,7 +19,7 @@ default:
 
 debug-logs:
   stage: debug
-  image: bitnami/kubectl:latest
+  image: lachlanevenson/kubectl:latest
   script:
     - echo "Pods:"
     - kubectl get pods -n kelompok-51-ns
