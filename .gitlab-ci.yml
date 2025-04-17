@@ -1,0 +1,29 @@
+include:
+  - local: '.gitlab-ci/variables.yml'
+  - local: '.gitlab-ci/build.yml'
+  - local: '.gitlab-ci/deploy.yml'
+
+stages:
+  - build
+  - deploy
+  - debug
+
+# Global default settings
+default:
+  interruptible: true
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+
+debug-logs:
+  stage: debug
+  image: bitnami/kubectl:latest
+  script:
+    - echo "Pods:"
+    - kubectl get pods -n kelompok-51-ns
+    - echo "Logs:"
+    - kubectl logs -n kelompok-51-ns -l app=lume-app --tail=100
+  only:
+    - tags
