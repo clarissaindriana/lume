@@ -1,12 +1,12 @@
-include:
-  - local: '.gitlab-ci/variables.yml'
-  - local: '.gitlab-ci/build.yml'
-  - local: '.gitlab-ci/deploy.yml'
-
 stages:
   - build
   - deploy
   - debug
+  
+include:
+  - local: '.gitlab-ci/variables.yml'
+  - local: '.gitlab-ci/build.yml'
+  - local: '.gitlab-ci/deploy.yml'
 
 # Global default settings
 default:
