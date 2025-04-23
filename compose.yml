@@ -1,7 +1,7 @@
 services:
   django-web:
     build: .
-    container_name: w-paspor
+    container_name: lume
     ports:
       - "8000:8000"
     environment:
