@@ -19,5 +19,5 @@ variables:
   PODS_DJANGO_ALLOWED_HOSTS: kelompok-56-w-paspor.pkpl.cs.ui.ac.id
   PODS_SECRET_KEY: $SECRET_KEY
   PODS_CSRF_COOKIE_DOMAIN: .pkpl.cs.ui.ac.id
-  PODS_CSRF_TRUSTED_ORIGINS: https://kelompok-51-lume.pkpl.cs.ui.ac.id
-  PODS_CORS_ALLOWED_ORIGINS: https://kelompok-51-lume.pkpl.cs.ui.ac.id
+  PODS_CSRF_TRUSTED_ORIGINS: https://kelompok-56-w-paspor.pkpl.cs.ui.ac.id
+  PODS_CORS_ALLOWED_ORIGINS: https://kelompok-56-w-paspor.pkpl.cs.ui.ac.id
