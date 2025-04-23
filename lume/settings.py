@@ -164,3 +164,7 @@ SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 
 SESSION_COOKIE_AGE = 3600
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://kelompok-51-lume.pkpl.cs.ui.ac.id',
+]
