@@ -1,5 +1,5 @@
 execute_sql_file:
-  stage: execute
+  stage: deploy
   image: postgres:14-alpine
   
   # Only run this job when SQL_FILE is provided
