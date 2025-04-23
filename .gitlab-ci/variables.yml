@@ -16,8 +16,8 @@ variables:
   # App Variables, you can add your own variables here
   # App variables must have the prefix "PODS_"
   PODS_TEST: tests
-  PODS_DJANGO_ALLOWED_HOSTS: kelompok-56-w-paspor.pkpl.cs.ui.ac.id
+  PODS_DJANGO_ALLOWED_HOSTS: kelompok-51-lume.pkpl.cs.ui.ac.id
   PODS_SECRET_KEY: $SECRET_KEY
   PODS_CSRF_COOKIE_DOMAIN: .pkpl.cs.ui.ac.id
-  PODS_CSRF_TRUSTED_ORIGINS: https://kelompok-56-w-paspor.pkpl.cs.ui.ac.id
-  PODS_CORS_ALLOWED_ORIGINS: https://kelompok-56-w-paspor.pkpl.cs.ui.ac.id
+  PODS_CSRF_TRUSTED_ORIGINS: https://kelompok-51-lume.pkpl.cs.ui.ac.id
+  PODS_CORS_ALLOWED_ORIGINS: https://kelompok-51-w-lume.pkpl.cs.ui.ac.id
