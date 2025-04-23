@@ -138,5 +138,4 @@ GitHub.sublime-settings
 .history
 
 # Ignore kubeconfig
-kubeconfig
-*.kubeconfig
+kelompok-51.yaml
