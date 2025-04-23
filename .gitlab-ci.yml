@@ -6,7 +6,6 @@ include:
 stages:
   - build
   - deploy
-  - debug
 
 # Global default settings
 default:
@@ -16,14 +15,3 @@ default:
     when:
       - runner_system_failure
       - stuck_or_timeout_failure
-
-debug-logs:
-  stage: debug
-  image: bitnami/kubectl:latest
-  script:
-    - echo "Pods:"
-    - kubectl get pods -n kelompok-51-ns
-    - echo "Logs:"
-    - kubectl logs -n kelompok-51-ns -l app=lume-app --tail=100
-  only:
-    - tags

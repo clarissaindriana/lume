@@ -1,4 +1,5 @@
-deploy:
+deploy.yml
+```deploy:
   stage: deploy
   image: alpine:latest
   script:
@@ -12,3 +13,4 @@ deploy:
   rules:
     - if: $CI_COMMIT_TAG
     - if: $IMAGE_VERSION
+```
