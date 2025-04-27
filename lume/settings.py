@@ -27,7 +27,7 @@ SECRET_KEY = 'django-insecure-axw@$gc!6!etryh+++wldvyyjg1b&iu%j5dl)mm4y66+16todl
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "152.118.29.233"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "152.118.29.233", "kelompok-51-lume.pkpl.cs.ui.ac.id"]
 
 
 # Application definition
@@ -86,9 +86,15 @@ WSGI_APPLICATION = 'lume.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.environ.get('DB_NAME'),
+        'USER': os.environ.get('DB_USERNAME'),
+        'PASSWORD': os.environ.get('DB_PASSWORD'),
+        'HOST': os.environ.get('DB_HOST'),
+        'PORT': os.environ.get('DB_PORT'),
+        'OPTIONS': {
+            'sslmode': 'require',
+        },
     }
 }
 
@@ -144,9 +150,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 465
-EMAIL_USE_SSL = True  
-EMAIL_USE_TLS = False
+EMAIL_PORT = 587
+EMAIL_USE_SSL = False  
+EMAIL_USE_TLS = True
 EMAIL_HOST_USER = 'lume.marketplacepkpl@gmail.com'  
 EMAIL_HOST_PASSWORD = 'cqvh vudp bbzh sfms'  
 DEFAULT_FROM_EMAIL = 'lume.marketplacepkpl@gmail.com'  
@@ -154,7 +160,11 @@ DEFAULT_FROM_EMAIL = 'lume.marketplacepkpl@gmail.com'
 ssl._create_default_https_context = ssl._create_unverified_context
 
 # Mengaktifkan Secure Cookies
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = False
+CSRF_COOKIE_SECURE = False
 
 SESSION_COOKIE_AGE = 3600
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://kelompok-51-lume.pkpl.cs.ui.ac.id',
+]
