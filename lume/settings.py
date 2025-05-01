@@ -152,6 +152,8 @@ SENDGRID_API_KEY = os.getenv("SENDGRID_API_KEY")
 DEFAULT_FROM_EMAIL = 'lume.marketplacepkpl@gmail.com' 
 SENDGRID_SANDBOX_MODE_IN_DEBUG = False
 
+ssl._create_default_https_context = ssl._create_unverified_context
+
 # Mengaktifkan Secure Cookies
 SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
