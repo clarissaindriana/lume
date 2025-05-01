@@ -147,27 +147,8 @@ else:
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Email Configuration
-# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-# EMAIL_HOST = 'smtp.gmail.com'
-# EMAIL_PORT = 587
-# EMAIL_USE_SSL = False  
-# EMAIL_USE_TLS = True
-# EMAIL_HOST_USER = 'lume.marketplacepkpl@gmail.com'  
-# EMAIL_HOST_PASSWORD = 'cqvh vudp bbzh sfms'  
-# DEFAULT_FROM_EMAIL = 'lume.marketplacepkpl@gmail.com'  
-
-# ssl._create_default_https_context = ssl._create_unverified_context
- 
-# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-# EMAIL_HOST = 'smtp.sendgrid.net'
-# EMAIL_PORT = 587
-# EMAIL_USE_TLS = True
-# EMAIL_HOST_USER = 'apikey' 
-# EMAIL_HOST_PASSWORD = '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'  
-# DEFAULT_FROM_EMAIL = 'lume.marketplacepkpl@gmail.com'
-
-EMAIL_BACKEND = "sgbackend.SendGridBackend"
-SENDGRID_API_KEY = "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"
+EMAIL_BACKEND = "sendgrid_backend.SendgridBackend"
+SENDGRID_API_KEY = os.getenv("SENDGRID_API_KEY")
 DEFAULT_FROM_EMAIL = 'lume.marketplacepkpl@gmail.com' 
 SENDGRID_SANDBOX_MODE_IN_DEBUG = False
 
