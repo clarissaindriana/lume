@@ -166,7 +166,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # EMAIL_HOST_PASSWORD = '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'  
 # DEFAULT_FROM_EMAIL = 'lume.marketplacepkpl@gmail.com'
 
-EMAIL_BACKEND = "sendgrid_backend.SendgridBackend"
+EMAIL_BACKEND = "sgbackend.SendGridBackend"
 SENDGRID_API_KEY = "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"
 DEFAULT_FROM_EMAIL = 'lume.marketplacepkpl@gmail.com' 
 SENDGRID_SANDBOX_MODE_IN_DEBUG = False
