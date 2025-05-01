@@ -6,3 +6,4 @@ requests
 urllib3
 Pillow
 bleach
+django-sendgrid-v5
