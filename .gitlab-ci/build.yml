@@ -20,7 +20,5 @@ build_image:
       --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
       --verbosity=info
       --destination "${TAG_IMAGE_NAME}"
-    - echo "Install dependencies inside Docker image"
-    - docker run -v ${CI_PROJECT_DIR}:/app $TAG_IMAGE_NAME pip install -r /app/requirements.txt  # Install dependencies
   only:
     - tags
